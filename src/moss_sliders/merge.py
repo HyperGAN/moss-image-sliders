@@ -62,6 +62,24 @@ def _read(path):
     return manifest, weights
 
 
+def export_portable(source, destination):
+    """Embed the verified native manifest in a standalone inference file."""
+    from tempfile import TemporaryDirectory
+    destination = Path(destination)
+    if destination.suffix != ".safetensors":
+        raise ValueError("Expected a .safetensors destination")
+    manifest, weights = _read(source)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=destination.parent) as folder:
+        candidate = Path(folder) / "portable.safetensors"
+        save_file(weights, str(candidate), metadata={"format": manifest["format"],
+                  "moss": json.dumps(manifest, allow_nan=False)})
+        actual, tensors = _read(candidate)
+        if actual != manifest or any(not torch.equal(value, tensors[key]) for key, value in weights.items()):
+            raise ValueError("MOSS adapter tensor or manifest round-trip failed")
+        destination.hardlink_to(candidate)
+
+
 def load_merged(transformer, path):
     manifest, state = _read(path)
     modules = dict(transformer.named_modules())

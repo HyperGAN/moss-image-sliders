@@ -86,8 +86,7 @@ def save_gan_slider(slider, directory, training, *, core_config, completed_steps
     try:
         weights = pending / "adapter.safetensors"
         save_file({k: v.detach().cpu().contiguous() for k, v in state.items()},
-                  str(weights), metadata={"format": V2, "moss": json.dumps(
-                      {k: v for k, v in manifest.items() if k != "adapter_sha256"}, allow_nan=False)})
+                  str(weights), metadata={"format": V2})
         manifest["adapter_sha256"] = _sha256(weights)
         (pending / "slider.json").write_text(json.dumps(manifest, indent=2, allow_nan=False) + "\n")
         # Exclusively reserve the destination, then publish the manifest last as
@@ -111,7 +110,7 @@ def save_slider(slider, directory, training=None):
     manifest = {"format": V1, "base_model": MODEL_ID,
                 "revision": MODEL_REVISION, **slider.manifest(), "training": training or {}}
     save_file({k: v.detach().float().cpu().contiguous() for k, v in slider.state_dict().items()},
-              str(path / "adapter.safetensors"), metadata={"format": V1, "moss": json.dumps(manifest, allow_nan=False)})
+              str(path / "adapter.safetensors"), metadata={"format": manifest["format"]})
     (path / "slider.json").write_text(json.dumps(manifest, indent=2) + "\n")
 
 
