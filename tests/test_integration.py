@@ -83,7 +83,8 @@ def test_render_controls_forwarded_and_scale_reset(monkeypatch, negative):
     monkeypatch.setattr(inference.MossResponseAdapter, 'render', record)
     decoder = Mock(return_value=lambda latent: ['image'])
     monkeypatch.setattr(inference, 'moss_pipeline_decoder', decoder)
-    assert render(pipe, slider, 'hello', scale=-0.5, seed=7, steps=5,
+    from moss_sliders.sampling import render as sample
+    assert sample(pipe, slider, 'hello', scale=-0.5, seed=7, steps=5,
                   width=32, height=32, negative_prompt=negative) == 'image'
     row, scale = captured[0]
     assert scale == -.5 and row.guidance == 3
@@ -92,7 +93,9 @@ def test_render_controls_forwarded_and_scale_reset(monkeypatch, negative):
                        generator=torch.Generator('cpu').manual_seed(7)))
     assert pipe.encode_prompt.call_args_list == [(("hello",), {'max_sequence_length': 4096}),
                                                 ((negative,), {'max_sequence_length': 4096})]
-    decoder.assert_called_once_with(pipe, output_type='pil')
+    decoder.assert_called_once()
+    assert decoder.call_args.args[0].transformer is pipe.transformer
+    assert decoder.call_args.kwargs == {'output_type': 'pil'}
     assert slider.scale == 0
     with pytest.raises(ValueError):
         render(pipe, slider, 'hello', width=513)
@@ -139,5 +142,6 @@ def test_offloaded_vae_decodes_on_pipeline_execution_device():
                           config=SimpleNamespace(batch_norm_eps=0), decode=decode)
     pipe = SimpleNamespace(vae=vae, _execution_device=torch.device("cpu"),
                            image_processor=SimpleNamespace(postprocess=lambda images, output_type: images))
-    image = moss_pipeline_decoder(pipe)(torch.ones(1, 4, 2, 2))
+    from moss_sliders.sampling import _SamplingPipeline
+    image = moss_pipeline_decoder(_SamplingPipeline(pipe, ""))(torch.ones(1, 4, 2, 2))
     assert torch.equal(image, torch.ones(1, 1, 4, 4))

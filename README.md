@@ -290,3 +290,8 @@ Install the `merge` extra and run the core command.
 ```sh
 particle-slider-merge --model moss-image --slider first/adapter.safetensors 0.6 --slider second/adapter.safetensors -0.35 --out combined.safetensors
 ```
+
+Studio samples a saved adapter with `moss_sliders.sampling.render`. This
+entry point preserves both classifier-free guidance prompts, accepts signed
+slider strengths and routes FLUX.2 VAE inputs to Accelerate's execution
+device when the pipeline uses CPU offload.
