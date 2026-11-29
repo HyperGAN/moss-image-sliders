@@ -62,6 +62,42 @@ def opened(staged,name='fresh'):
     options,root,_=staged
     return open_training(directory=root/name,mode='fresh',**options)
 
+@pytest.mark.parametrize('damage', ['baseline', 'same-pole', 'rescaled-pole'])
+def test_cache_rejects_inconsistent_teacher_fields_on_write_and_read(staged, damage):
+    options, root, _ = staged
+    packet = cache.read_packet(options['cache'])
+    plus, minus = packet['rows'][:2]
+    if damage == 'baseline':
+        minus['neutral'] += 0.01
+    elif damage == 'same-pole':
+        minus['target'] = plus['target'].clone()
+    else:
+        minus['target'] *= 2
+    args = dict(config=options['config'], base_identity=options['base_identity'])
+    with pytest.raises(ValueError, match='signed teacher'):
+        save_prepared_cache(root/'invalid.pt', prepared=[cache.restore(r, 'cpu') for r in packet['rows']],
+                            teacher_origins=packet['teacher_origins'], cache_id='invalid',
+                            owner_admission=lambda request: True, **args)
+    assert not (root/'invalid.pt').exists()
+    packet['serializer_source'] = cache.ORIGINAL_SERIALIZER
+    pin = cache.save_packet(root/'old-corrupt.pt', packet)
+    with pytest.raises(ValueError, match='signed teacher'):
+        cache.load_cache(pin, **args)
+
+def test_original_cache_accepts_valid_fp32_rounded_signed_targets(staged):
+    options, root, _ = staged
+    packet = cache.read_packet(options['cache'])
+    plus, minus = packet['rows'][:2]
+    # Includes cancellation around zero as well as a sub-ULP edit at 1.0.
+    base = torch.tensor([1., 1e-7, -1., 1e30]).repeat(4).reshape_as(plus['neutral'])
+    delta = torch.tensor([2.**-24, 8., .13, 2e30]).repeat(4).reshape_as(base)
+    plus.update(neutral=base.clone(), target=base + delta)
+    minus.update(neutral=base.clone(), target=base - delta)
+    packet['serializer_source'] = cache.ORIGINAL_SERIALIZER
+    pin = cache.save_packet(root/'old-valid.pt', packet)
+    rows, _, _ = cache.load_cache(pin, config=options['config'], base_identity=options['base_identity'])
+    assert torch.equal(rows[0].target, plus['target'])
+
 def test_new_before_optimizer_same_HNDL_Parameters_zeroUP_critic_KEEP_no_bank(staged,monkeypatch):
     original=policy.initialize;game=api.ConditionalParticleGAN;seen=[]
     def initialize(slider,critic,*args):

@@ -10,6 +10,10 @@ from .util import canonical,equal,read_packet,save_packet,source_record,tree
 
 SCHEMA='MOSS-completed-native-signed-prepared-cache-scoped-v1'
 TEACHER_KEYS=('seed','resolution','rollout_steps','strength')
+# The original v1 writer emitted the same data layout. Recheck its actual
+# teacher fields with the current validator before admitting an existing cache.
+ORIGINAL_SERIALIZER = dict(file='cache.py', bytes=10650,
+    sha256='52e6b6297b5406da4f71a28bd4fe98ec0ace5003104479c840bd318de59529ed')
 
 def teacher_configuration(config):return{k:config[k]for k in TEACHER_KEYS}
 
@@ -73,9 +77,19 @@ def validate_prepared(prepared,config):
                 if not equal(getattr(prepared[0].row,name),getattr(row,name)):
                     raise ValueError('all original rows use the same three declared contexts')
         if index%2:
-            other=prepared[index-1].row
+            plus = prepared[index-1]
+            other = plus.row
             for name in('neutral','positive','negative','latent','timestep','strength','guidance'):
                 if not equal(getattr(other,name),getattr(row,name)):raise ValueError('signed rows must share exact original native inputs')
+            if not torch.equal(plus.neutral, item.neutral):
+                raise ValueError('signed teachers must share their frozen neutral response')
+            # Both targets round base +/- the same delta to FP32. Check the
+            # sum in FP64 and allow the rounding error of both stored targets.
+            positive, negative = plus.target.double(), item.target.double()
+            error = (positive + negative - 2 * item.neutral.double()).abs()
+            rounding = (positive.abs() + negative.abs()) * (torch.finfo(torch.float32).eps / 2)
+            if (error > rounding).any():
+                raise ValueError('signed teacher edits must be opposite about the neutral response')
     return shape
 
 def condition_features(prepared):
@@ -136,7 +150,8 @@ def load_cache(pin,*,config,base_identity):
     if (not isinstance(packet,dict)or set(packet)!=keys or packet['schema']!=SCHEMA or packet['profile']!=PROFILE
             or packet['complete']is not True or packet['model_or_teacher_calls']!=0
             or packet['teacher_configuration']!=teacher_configuration(config)or packet['base_identity']!=base_identity
-            or packet['original_sources']!=ownership.sources()['original']or packet['serializer_source']!=source_record(__file__)):
+            or packet['original_sources']!=ownership.sources()['original']
+            or packet['serializer_source'] not in (source_record(__file__), ORIGINAL_SERIALIZER)):
         raise ValueError('completed original cache identity/Source/configuration differs')
     prepared=[restore(x,'cpu')for x in packet['rows']];shape=validate_prepared(prepared,config);origins_valid(packet['teacher_origins'],prepared)
     expected_scope='completed-native'if base_identity['scope']=='pretrained-native'else'synthetic-software-only'
