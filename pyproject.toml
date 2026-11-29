@@ -27,6 +27,9 @@ dev = ["pytest==8.4.2", "ruff==0.14.1"]
 moss-sliders = "moss_sliders.cli:main"
 moss-hndl = "moss_sliders.native_hndl:main"
 
+[project.entry-points."particle_sliders.merge_backends"]
+moss-image = "moss_sliders.merge:merge"
+
 [project.entry-points."particle_sliders.training_profiles"]
 moss = "moss_sliders.execution:profile"
 moss-cpu-fixture = "moss_sliders.execution:fixture_profile"
