@@ -283,3 +283,9 @@ alpha. Historical exports read these fields from the adjacent `slider.json`. The
 accepted by the same `moss-sliders` rendering path. The writer concatenates
 the input ranks and applies each signed gain and its original alpha/rank
 to the corresponding up factor. The result uses the normal slider scale.
+
+Install the `merge` extra and run the core command.
+
+```sh
+particle-slider-merge --model moss-image --slider first/adapter.safetensors 0.6 --slider second/adapter.safetensors -0.35 --out combined.safetensors
+```
