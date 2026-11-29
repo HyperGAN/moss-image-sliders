@@ -34,6 +34,13 @@ The original mask-weighted normalized neutral features, time, sign and strength
 form the critic conditions; frozen edit RMS supplies the response scale. There
 is no new conditioning formula or reconstruction loss.
 
+Each signed pair must contain the same frozen neutral response and opposite
+edits around that response, within FP32 target rounding. The reader applies
+these checks to existing v1 caches as well. FULL and RAW packets retain their
+exact source pin. For packets made with the preceding source, use
+[the prior revision](https://github.com/HyperGAN/moss-image-sliders/tree/532e3086a08023c7d0034af62e433e0b62776eb5)
+for resume or inference.
+
 The caller provides two explicit functions:
 
 - `owner_admission(request)` authenticates the declared original base/output
