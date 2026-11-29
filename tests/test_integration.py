@@ -62,7 +62,8 @@ def test_cpu_real_model_load_refused_before_download(monkeypatch):
         backend.load_pipeline(local_files_only=False)
 
 
-def test_render_controls_forwarded_and_scale_reset(monkeypatch):
+@pytest.mark.parametrize("negative", ["", "fog over the scene"])
+def test_render_controls_forwarded_and_scale_reset(monkeypatch, negative):
     model = tiny_model()
     slider = Slider(model)
     pipe = MOSSImagePipeline(model, MOSSImageScheduler())
@@ -83,14 +84,14 @@ def test_render_controls_forwarded_and_scale_reset(monkeypatch):
     decoder = Mock(return_value=lambda latent: ['image'])
     monkeypatch.setattr(inference, 'moss_pipeline_decoder', decoder)
     assert render(pipe, slider, 'hello', scale=-0.5, seed=7, steps=5,
-                  width=32, height=32) == 'image'
+                  width=32, height=32, negative_prompt=negative) == 'image'
     row, scale = captured[0]
     assert scale == -.5 and row.guidance == 3
     assert len(row.schedule.timesteps) == 5
     assert torch.equal(row.latent, torch.randn(row.latent.shape,
                        generator=torch.Generator('cpu').manual_seed(7)))
     assert pipe.encode_prompt.call_args_list == [(("hello",), {'max_sequence_length': 4096}),
-                                                (("",), {'max_sequence_length': 4096})]
+                                                ((negative,), {'max_sequence_length': 4096})]
     decoder.assert_called_once_with(pipe, output_type='pil')
     assert slider.scale == 0
     with pytest.raises(ValueError):
