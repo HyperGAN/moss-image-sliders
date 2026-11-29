@@ -20,12 +20,16 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+merge = ["particle-slider-merging @ git+https://github.com/HyperGAN/particle-sliders.git@84c285b38c56d153fb76cd643bb47346579ae29b#subdirectory=packages/particle-slider-merging"]
 ui = ["gradio==6.30.0"]
 dev = ["pytest==8.4.2", "ruff==0.14.1"]
 
 [project.scripts]
 moss-sliders = "moss_sliders.cli:main"
 moss-hndl = "moss_sliders.native_hndl:main"
+
+[project.entry-points."particle_sliders.merge_backends"]
+moss-image = "moss_sliders.merge:merge"
 
 [project.entry-points."particle_sliders.training_profiles"]
 moss = "moss_sliders.execution:profile"

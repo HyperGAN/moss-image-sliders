@@ -86,7 +86,8 @@ def save_gan_slider(slider, directory, training, *, core_config, completed_steps
     try:
         weights = pending / "adapter.safetensors"
         save_file({k: v.detach().cpu().contiguous() for k, v in state.items()},
-                  str(weights), metadata={"format": V2})
+                  str(weights), metadata={"format": V2, "moss": json.dumps(
+                      {k: v for k, v in manifest.items() if k != "adapter_sha256"}, allow_nan=False)})
         manifest["adapter_sha256"] = _sha256(weights)
         (pending / "slider.json").write_text(json.dumps(manifest, indent=2, allow_nan=False) + "\n")
         # Exclusively reserve the destination, then publish the manifest last as
@@ -110,12 +111,19 @@ def save_slider(slider, directory, training=None):
     manifest = {"format": V1, "base_model": MODEL_ID,
                 "revision": MODEL_REVISION, **slider.manifest(), "training": training or {}}
     save_file({k: v.detach().float().cpu().contiguous() for k, v in slider.state_dict().items()},
-              str(path / "adapter.safetensors"), metadata={"format": manifest["format"]})
+              str(path / "adapter.safetensors"), metadata={"format": V1, "moss": json.dumps(manifest, allow_nan=False)})
     (path / "slider.json").write_text(json.dumps(manifest, indent=2) + "\n")
 
 
 def load_slider(transformer, directory):
     path = Path(directory)
+    if path.is_file() and path.suffix == ".safetensors":
+        from safetensors import safe_open
+        from .merge import FORMAT, load_merged
+        with safe_open(str(path), framework="pt") as archive:
+            header = archive.metadata() or {}
+        if header.get("format") == FORMAT or (header.get("format") in (V1, V2) and "moss" in header):
+            return load_merged(transformer, path)
     if path.is_file() or not (path / "slider.json").is_file():
         raise ValueError("Expected a portable MOSS v1/v2 adapter directory. Shared worker exports "
                          "must be validated with MossCampaignRun.load_adapter and their original "
