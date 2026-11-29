@@ -123,3 +123,20 @@ def test_bfloat16_base_with_float32_adapter_training():
     assert any(p.grad is not None and p.grad.abs().sum() > 0 for p in run.slider.parameters())
     assert any(not torch.equal(before[k], v) for k, v in run.slider.state_dict().items())
     assert all(torch.equal(frozen[k], v) for k, v in model.state_dict().items())
+
+
+def test_offloaded_vae_decodes_on_pipeline_execution_device():
+    from types import SimpleNamespace
+    from moss_sliders.response_binding import moss_pipeline_decoder
+
+    def decode(z, *, return_dict):
+        assert z.device.type == "cpu" and z.shape == (1, 1, 4, 4)
+        return (z,)
+
+    vae = SimpleNamespace(device=torch.device("meta"), dtype=torch.float32,
+                          bn=SimpleNamespace(running_mean=torch.zeros(4), running_var=torch.ones(4)),
+                          config=SimpleNamespace(batch_norm_eps=0), decode=decode)
+    pipe = SimpleNamespace(vae=vae, _execution_device=torch.device("cpu"),
+                           image_processor=SimpleNamespace(postprocess=lambda images, output_type: images))
+    image = moss_pipeline_decoder(pipe)(torch.ones(1, 4, 2, 2))
+    assert torch.equal(image, torch.ones(1, 1, 4, 4))

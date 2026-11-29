@@ -6,7 +6,7 @@ from torch import nn
 
 from moss_sliders.artifacts import load_slider, save_slider
 from moss_sliders.lora import Slider
-from moss_sliders.merge import merge
+from moss_sliders.merge import export_portable, merge
 
 
 def _model():
@@ -33,7 +33,9 @@ def test_mixed_rank_signed_merge_reloads_and_nests(tmp_path):
         with adapter.at(gain):
             expected += projection(x).detach() - baseline
         adapter.detach()
-        sources.append(dict(path=str(path / "adapter.safetensors"), weight=gain))
+        solo = tmp_path / f"trained-{index}.safetensors"
+        export_portable(path / "adapter.safetensors", solo)
+        sources.append(dict(path=str(solo), weight=gain))
     result = tmp_path / "merged.safetensors"
     receipt = merge(dict(model="moss-image", sources=sources, output=str(result)))
     assert receipt["scores"]["ensemble_retention"] > .999999

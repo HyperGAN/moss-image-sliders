@@ -34,7 +34,10 @@ def moss_pipeline_decoder(pipe, *, output_type='pil'):
         if not torch.isfinite(latent).all():
             raise FloatingPointError('nonfinite MOSS latent before VAE decode')
         vae = pipe.vae
-        z = latent.to(device=vae.device, dtype=vae.dtype)
+        # Accelerate keeps the idle VAE on CPU between decoder calls.
+        # Its execution hook moves the VAE when decode begins.
+        device = getattr(pipe, "_execution_device", vae.device)
+        z = latent.to(device=device, dtype=vae.dtype)
         bn = vae.bn
         z = (z * (bn.running_var + vae.config.batch_norm_eps).sqrt().to(z).view(1, -1, 1, 1)
              + bn.running_mean.to(z).view(1, -1, 1, 1))

@@ -278,8 +278,9 @@ learning-rate results are unchanged.
 ## Merge signed adapters
 
 With the core merge CLI installed, pass the `adapter.safetensors` inside
-each portable MOSS export. New exports embed their model, target order and
-alpha. Historical exports read these fields from the adjacent `slider.json`. The result is one self-contained `.safetensors`
+each native MOSS export alongside its `slider.json`. To make a trained adapter
+portable to a file-only catalog, call `moss_sliders.merge.export_portable(source, destination)`.
+This embeds its verified manifest and checks every tensor after reloading. The result is one self-contained `.safetensors`
 accepted by the same `moss-sliders` rendering path. The writer concatenates
 the input ranks and applies each signed gain and its original alpha/rank
 to the corresponding up factor. The result uses the normal slider scale.
