@@ -23,7 +23,7 @@ def test_ui_is_optional_and_runtime_lock_keeps_patched_numeric_cohort():
     text = (ROOT / 'requirements-runtime-cpu.lock').read_text()
     assert 'pillow==13.0.0' in text
     assert 'particlegan==0.11.0' in text
-    assert 'torch @ https://download-r2.pytorch.org/whl/cpu/torch-2.9.1%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl' in text
+    assert 'torch @ https://download-r2.pytorch.org/whl/cpu/torch-2.13.0%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl' in text
     assert '--index-url https://pypi.org/simple' in text
     assert '--extra-index-url' not in text
     entries = re.findall(r'^([A-Za-z0-9][A-Za-z0-9_.-]*)(?:==| @ )', text, flags=re.M)
@@ -85,7 +85,7 @@ def test_torch_direct_archive_hash_is_exact_and_cannot_be_silently_rebound():
     polluted = text.replace(lines[start + 1], '    --hash=sha256:' + '0' * 64 + ' ' + chr(92) + chr(10) + lines[start + 1], 1)
     assert tool.bind_torch_archive(polluted, url) == text
     with pytest.raises(ValueError, match='differs from the platform input'):
-        tool.bind_torch_archive(text, url.replace('2.9.1', '2.9.2'))
+        tool.bind_torch_archive(text, url.replace('2.13.0', '2.13.1'))
     with pytest.raises(ValueError, match='omit the published'):
         tool.bind_torch_archive(text.replace(lines[start + 1], '    --hash=sha256:' + '0' * 64, 1), url)
 

@@ -38,7 +38,7 @@ retrained by this package update. [Migration and exact limits](docs/pg095-curren
 ## Install the current CPU runtime
 
 The package supports Python 3.11–3.12. This hash-checked runtime lock is specifically
-for CPython 3.12/Linux x86-64 and uses the official Torch 2.9.1+cpu archive.
+for CPython 3.12/Linux x86-64 and uses the official Torch 2.13.0+cpu archive.
 Create a new environment; never repin an active campaign:
 
 ```bash
