@@ -38,7 +38,7 @@ retrained by this package update. [Migration and exact limits](docs/pg095-curren
 ## Install the current CPU runtime
 
 The package supports Python 3.11–3.12. This hash-checked runtime lock is specifically
-for CPython 3.12/Linux x86-64 and uses the official Torch 2.9.1+cpu archive.
+for CPython 3.12/Linux x86-64 and uses the official Torch 2.13.0+cpu archive.
 Create a new environment; never repin an active campaign:
 
 ```bash
@@ -58,9 +58,9 @@ moss-sliders smoke --receipt outputs/gan-smoke.json
 The old root `uv.lock`/`requirements-cpu.lock` and base PG0.9.1 lock are archived
 unchanged in [profiles/legacy-pg091](profiles/legacy-pg091/README.md).
 
-**UI installation remains blocked**: Gradio 6.30 requires Pillow<13 while this
-package keeps Pillow>=13. Do not add `.[ui]` or use the archived full/UI lock as a
-current environment. The security floor is preserved.
+To install the optional local web UI, run `python -m pip install ".[ui]"`
+after installing the base runtime. Gradio 6.33 supports the Pillow 13 version in
+the CPU lock.
 
 ## One training command
 
