@@ -21,7 +21,7 @@ dependencies = [
 
 [project.optional-dependencies]
 merge = ["particle-slider-merging @ git+https://github.com/HyperGAN/particle-sliders.git@84c285b38c56d153fb76cd643bb47346579ae29b#subdirectory=packages/particle-slider-merging"]
-ui = ["gradio==6.30.0"]
+ui = ["gradio==6.33.0"]
 dev = ["pytest==9.2.0", "ruff==0.14.1"]
 
 [project.scripts]

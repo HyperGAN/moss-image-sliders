@@ -1,4 +1,4 @@
-"""Base packaging and CLI discovery do not require the incompatible UI extra."""
+"""Base packaging and CLI discovery do not require the optional UI extra."""
 from pathlib import Path
 import re
 import importlib.util
@@ -17,7 +17,7 @@ def test_ui_is_optional_and_runtime_lock_keeps_patched_numeric_cohort():
     project = tomllib.loads((ROOT / 'pyproject.toml').read_text())['project']
     base = {Requirement(value).name.lower() for value in project['dependencies']}
     assert 'gradio' not in base
-    assert project['optional-dependencies']['ui'] == ['gradio==6.30.0']
+    assert project['optional-dependencies']['ui'] == ['gradio==6.33.0']
     assert 'Pillow>=13.0.0' in project['dependencies']
     assert any('c13890f8e2a1ecf1dc8eb9f2a37f9187cb9fea78' in value for value in project['dependencies'])
     text = (ROOT / 'requirements-runtime-cpu.lock').read_text()

@@ -44,3 +44,14 @@ The official guide recommends freezing the text encoder during post-training. We
 also freeze the VAE (unused in training) and all transformer base weights. Training
 uses the official scheduler rather than assuming a DDPM epsilon loss. The shared conditional GAN is experimental; the official release does not provide
 a slider training objective or quality guarantee.
+
+## Native checkpoint loading
+
+The pinned model revision stores its transformer, text encoder and VAE weights as
+safetensors.
+The CPU regression in `tests/test_transformer_loading.py` saves and restores
+the real MOSS transformer class at small dimensions across multiple shards.
+It checks every tensor and verifies that this load avoids the two Accelerate
+checkpoint APIs covered by [GHSA-4j2p-28q2-5m79](https://github.com/advisories/GHSA-4j2p-28q2-5m79).
+Accelerate remains installed for the optional GPU model-offload path. Full
+pretrained inference and offload retain their CUDA admission requirements.
