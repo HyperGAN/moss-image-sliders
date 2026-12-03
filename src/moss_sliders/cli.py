@@ -151,7 +151,7 @@ def main(argv=None, *, runtime_profile="hypergan-hndl-engine"):
     if args.command == "train":
         from .gan import build_run, train_to_budget
     else:
-        from .inference import render
+        from .sampling import render
     from .backend import load_pipeline
     pipe = load_pipeline(device=args.device, local_files_only=not args.download,
                          training=args.command == "train", offload=getattr(args, "offload", False))
