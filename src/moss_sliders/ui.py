@@ -1,6 +1,6 @@
 """Local inference controls; serialized requests protect mutable adapter scale."""
 
-from .inference import render
+from .sampling import render
 
 
 def build_ui(pipe, slider):

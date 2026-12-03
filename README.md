@@ -258,9 +258,9 @@ can differ under the corrected CFG protocol. Raw source-bound campaign exports
 require validation with their original `MossCampaignRun.load_adapter` and explicit
 conversion to portable v2, rather than guessing their parameter mapping.
 
-The UI is currently blocked by the dependency conflict described above. Its existing
-code serializes requests, binds to 127.0.0.1, and creates no public share link; this
-is not a current installation or UI qualification claim.
+The optional UI can be built with `moss_sliders.ui.build_ui` using a prepared
+pipeline and adapter. It serializes requests and its launcher binds to
+`127.0.0.1`.
 The native BF16 RAW-response evidence above is limited to its declared 256×256
 cohort. Real VAE output, offload hooks, production-resolution sampling, peak-memory
 generalization and visual quality remain outside it. No trained weights are published.
@@ -291,7 +291,7 @@ Install the `merge` extra and run the core command.
 particle-slider-merge --model moss-image --slider first/adapter.safetensors 0.6 --slider second/adapter.safetensors -0.35 --out combined.safetensors
 ```
 
-Studio samples a saved adapter with `moss_sliders.sampling.render`. This
-entry point preserves both classifier-free guidance prompts, accepts signed
-slider strengths and routes FLUX.2 VAE inputs to Accelerate's execution
-device when the pipeline uses CPU offload.
+Standalone inference, the local UI, and Studio sample saved adapters through
+`moss_sliders.sampling.render`. It preserves both classifier-free guidance
+prompts and signed slider strengths. Under CPU offload, it routes FLUX.2 VAE
+inputs to Accelerate's execution device.

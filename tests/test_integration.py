@@ -1,10 +1,14 @@
+from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
 import torch
+from PIL import Image
 
 from moss_sliders import MODEL_REVISION
+from moss_sliders import artifacts
 from moss_sliders import backend
+from moss_sliders import cli
 from moss_sliders import inference
 from moss_sliders.gan import build_run
 from moss_sliders.inference import render
@@ -130,7 +134,6 @@ def test_bfloat16_base_with_float32_adapter_training():
 
 
 def test_offloaded_vae_decodes_on_pipeline_execution_device():
-    from types import SimpleNamespace
     from moss_sliders.response_binding import moss_pipeline_decoder
 
     def decode(z, *, return_dict):
@@ -145,3 +148,39 @@ def test_offloaded_vae_decodes_on_pipeline_execution_device():
     from moss_sliders.sampling import _SamplingPipeline
     image = moss_pipeline_decoder(_SamplingPipeline(pipe, ""))(torch.ones(1, 4, 2, 2))
     assert torch.equal(image, torch.ones(1, 1, 4, 4))
+
+
+def test_cli_ramp_uses_prepared_sampler_with_offload(tmp_path, monkeypatch):
+    model = tiny_model()
+    slider = Slider(model)
+    execution_device = torch.device("cpu")
+    tokenizer = Mock()
+    tokenizer.apply_chat_template.side_effect = lambda messages, **kwargs: messages[0]["content"]
+    tokenizer.return_value = dict(input_ids=torch.ones(1, 3, dtype=torch.long),
+                                 attention_mask=torch.ones(1, 3, dtype=torch.long))
+    context = (torch.randn(1, 3, 16), torch.ones(1, 3, dtype=torch.bool))
+
+    def decode(latent, *, return_dict):
+        assert latent.device == execution_device
+        assert not return_dict
+        return (latent,)
+
+    vae = SimpleNamespace(device=torch.device("meta"), dtype=torch.float32, decode=Mock(side_effect=decode),
+                          bn=SimpleNamespace(running_mean=torch.zeros(4), running_var=torch.ones(4)),
+                          config=SimpleNamespace(batch_norm_eps=0))
+    pipe = SimpleNamespace(transformer=model, scheduler=MOSSImageScheduler(), tokenizer=tokenizer,
+                           encode_prompt=Mock(return_value=context), vae=vae,
+                           _execution_device=execution_device,
+                           image_processor=SimpleNamespace(postprocess=lambda *a, **kw: [Image.new("RGB", (4, 4))]),
+                           maybe_free_model_hooks=Mock())
+    loader = Mock(return_value=pipe)
+    monkeypatch.setattr(backend, "load_pipeline", loader)
+    monkeypatch.setattr(artifacts, "load_slider", Mock(return_value=slider))
+    output = tmp_path / "ramp"
+    cli.main(["infer", "--adapter", str(tmp_path / "fixture.safetensors"), "--prompt", "A cup",
+              "--scales", "0", "-0.5", "--seed", "7", "--steps", "2", "--device", "cpu",
+              "--width", "32", "--height", "32", "--offload", "--output", str(output)])
+    assert loader.call_args.kwargs["offload"]
+    assert vae.decode.call_count == pipe.maybe_free_model_hooks.call_count == 2
+    assert sorted(path.name for path in output.glob("*.png")) == ["00_scale_+0.png", "01_scale_-0.5.png"]
+    assert slider.scale == 0
