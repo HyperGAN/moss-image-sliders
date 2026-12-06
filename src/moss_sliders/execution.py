@@ -31,9 +31,14 @@ def validate_training(value, *, fixture=False):
     value = dict(value)
     if fixture and value.pop("dummy", None) is not True:
         raise ValueError("CPU fixture requires explicit dummy=true")
-    config = validate_config(value, fixture=fixture)
+    if value.get("profile") == "anima-2b-v2" or (
+            "profile" not in value and value.get("preset", "unified_v17") == "unified_v17"):
+        from .paired import validate
+        config = validate(value, fixture=fixture)
+    else:
+        config = validate_config(value, fixture=fixture)
     if fixture and (config["steps"] > 20 or config["resolution"] > 64 or
-                    config["rank"] > 4 or config["rollout_steps"] > 4 or
+                    (config.get("profile") is None and config["rank"] > 4) or config["rollout_steps"] > 4 or
                     config["batch_size"] > 4):
         raise ValueError("CPU fixture exceeds its bounded tiny-architecture budget")
     return config
@@ -41,7 +46,6 @@ def validate_training(value, *, fixture=False):
 
 def build_training(config, *, fixture=False, device=None):
     """Build native product components; never substitute a fixture for a model."""
-    from .native_hndl import build_hndl_run
     if fixture:
         if device not in (None, "cpu"):
             raise ValueError("CPU fixture requires device=cpu")
@@ -61,6 +65,10 @@ def build_training(config, *, fixture=False, device=None):
         contexts = encode_training_prompts(
             pipe, [config[key] for key in ("neutral", "positive", "negative")],
             device, config["max_sequence_length"])
+    if config.get("profile") == "anima-2b-v2":
+        from .paired import build_run
+        return build_run(pipe, contexts, config, fixture=fixture)
+    from .native_hndl import build_hndl_run
     return build_hndl_run(pipe, contexts, config)
 
 
@@ -92,14 +100,17 @@ def main(argv=None):
     if args.resume and not all((args.resume / name).is_file()
                                for name in ("checkpoint.json", "training.pt")):
         raise FileNotFoundError("A complete full GAN checkpoint is required for resume")
-    from .native_hndl import verify_runtime
+    if config.get("profile") == "anima-2b-v2":
+        from .paired import train_to_budget, verify_runtime
+    else:
+        from .gan import train_to_budget
+        from .native_hndl import verify_runtime
     identity = verify_runtime()
     qualification = "fixture" if args.fixture else "source_only"
     if args.check:
         print(json.dumps(dict(status="checked", qualification=qualification,
                               model_loaded=False, runtime=identity)))
         return
-    from .gan import train_to_budget
     if args.output.exists():
         raise FileExistsError(args.output)
     run = build_training(config, fixture=args.fixture, device=args.device)

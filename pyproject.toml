@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "moss-image-sliders"
-version = "0.4.0.dev0"
-description = "Signed concept LoRA sliders for OpenMOSS MOSS-Image-SFT"
+version = "0.5.0.dev0"
+description = "Signed particle concept sliders for OpenMOSS MOSS-Image-SFT"
 readme = "README.md"
 requires-python = ">=3.11,<3.13"
 license = "MIT"
@@ -14,13 +14,12 @@ authors = [{name = "HyperGAN contributors"}]
 dependencies = [
   "torch==2.13.0", "diffusers==0.38.0", "transformers==5.15.0",
   "accelerate==1.10.1", "safetensors==0.8.0", "Pillow>=13.0.0",
-  "hypergan @ git+https://github.com/HyperGAN/HyperGAN.git@5f368a3770cf5bdae0448995c9f76e29af8049f7",
-  "huggingface-hub==1.16.0", "particlegan==0.11.0", "hndl==0.10.0",
-  "particle-sliders-core[serialization] @ git+https://github.com/HyperGAN/particle-sliders.git@c13890f8e2a1ecf1dc8eb9f2a37f9187cb9fea78#subdirectory=packages/particle-sliders-core",
+  "huggingface-hub==1.16.0", "particlegan==0.16.2",
+  "particle-sliders-core[serialization] @ git+https://github.com/HyperGAN/particle-sliders.git@3a7f9c4883c69e6126cc5a023d81ca3f5ffdb2b0#subdirectory=packages/particle-sliders-core",
 ]
 
 [project.optional-dependencies]
-merge = ["particle-slider-merging @ git+https://github.com/HyperGAN/particle-sliders.git@84c285b38c56d153fb76cd643bb47346579ae29b#subdirectory=packages/particle-slider-merging"]
+merge = ["particle-slider-merging @ git+https://github.com/HyperGAN/particle-sliders.git@70d98a31177c440e23497ae988e235cc502def20#subdirectory=packages/particle-slider-merging"]
 ui = ["gradio==6.33.0"]
 dev = ["pytest==9.2.0", "ruff==0.14.1"]
 

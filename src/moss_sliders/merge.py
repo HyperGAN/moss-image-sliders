@@ -68,6 +68,20 @@ def export_portable(source, destination):
     destination = Path(destination)
     if destination.suffix != ".safetensors":
         raise ValueError("Expected a .safetensors destination")
+    with safe_open(str(source), framework="pt", device="cpu") as archive:
+        fmt = (archive.metadata() or {}).get("format")
+    if fmt == "moss-image-cycle28-raw-v1":
+        from .paired_raw import read_raw
+        from shutil import copyfile
+        source = Path(source)
+        # Verify the native sidecar when supplied. The RAW already embeds its manifest.
+        read_raw(source.parent if source.name == "adapter.safetensors" and source.with_name("slider.json").is_file() else source)
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        with TemporaryDirectory(dir=destination.parent) as folder:
+            candidate = Path(folder) / "portable.safetensors"
+            copyfile(source, candidate)
+            destination.hardlink_to(candidate)
+        return
     manifest, weights = _read(source)
     destination.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=destination.parent) as folder:

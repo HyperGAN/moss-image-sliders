@@ -2,21 +2,11 @@
 
 # MOSS-Image Sliders
 
-Signed concept LoRA controls for pinned OpenMOSS MOSS-Image-SFT. The current
-`moss-image-sliders 0.4.0.dev0` package and `moss-sliders train` use official
-**ParticleGAN 0.11.0**, shared **particle-sliders-core 0.15.1** at
-`c13890f8e2a1ecf1dc8eb9f2a37f9187cb9fea78`, HyperGAN develop builder
-`5f368a3770cf5bdae0448995c9f76e29af8049f7`, and HNDL 0.10.0. Actual HNDL
-attention LoRA and the shared spatial field critic execute the public
-`bispf_optimized` adapter GAN; the shared core owns losses, optimizers,
-sampling and full-state checkpoint validation. **There is no particle bank**:
-`particles=None` is the legitimate adapter-only generator arm.
+Fresh `moss-sliders train` and `particle-slider train --profile moss` jobs use the Anima V2 paired-form profile on the pinned MOSS-Image transformer. Every native attention Q/K/V/O projection has a rank-16 cycle28 branch (alpha 8, width 96, router width 16) sharing a 256×4 particle bank. The spectrally normalized width-128 critic scores target and candidate against the same neutral at each native velocity position. ParticleGAN 0.16.2 owns the unified_v17 updates with sigma 0.15, response scale 1 and RAW weights.
 
-Training, evaluation, exports and inference use RAW current weights. Do not
-maintain model/adapter EMA, average checkpoints or compare/select EMA weights.
-The public MOSS recipe exposes no host EMA option; do not add unsupported
-`ema_decay` fields or inference-selection flags. Historical artifacts retain
-their original provenance.
+Pass three prompts as in [examples/prism-motion.json](examples/prism-motion.json). Fresh defaults are 448 updates on a 1024-step horizon, batch 2 and seed 1. The generator, critic and particle learning rates are 0.00075, 0.009 and 0.03. A FULL checkpoint restores the optimizer and training streams. The standalone RAW exports contain the cycle28 bank and branches used for inference.
+
+Explicit older recipes and full checkpoints use their original environments. The HNDL 0.11 profile and historical linear adapter loader are retained.
 
 **Current finished-image guidance:** use existing Character Appeal **G0.001 RAW32**,
 fixed D `0.018000000000000002`, no bank, native256 BF16/rank2/horizon128.
@@ -30,33 +20,16 @@ RAW-only behavior remains explicit; this host has no `ema_decay` option.
 The earlier PG0.9.5 native256 RAW128 **response-SSE diagnostic** selected G0.0001,
 D `0.018000000000000002`, no bank. Its development `0.9907276965` and held-out
 `0.9091853181` remain in [the historical record](docs/learning-rates.md#measured-native256-pg095-preset).
-This documentation changes no defaults, public factory qualification, code or weights.
+These measurements retain their historical recipe and cohort.
 Model loading still requires CUDA and defaults to local cached weights. Old weights, four historical controls, MSE pilots and
 PG0.9.0/0.9.1 run records retain their original objective/version and are not
 retrained by this package update. [Migration and exact limits](docs/pg095-current.md).
 
-## Install the current CPU runtime
+## Install the current runtime
 
-The package supports Python 3.11–3.12. This hash-checked runtime lock is specifically
-for CPython 3.12/Linux x86-64 and uses the official Torch 2.13.0+cpu archive.
-Create a new environment; never repin an active campaign:
+Install from the product checkout in a new Python 3.11 or 3.12 environment. `python -m pip install .` resolves the product's pinned shared core and ParticleGAN release. Run `moss-sliders smoke --steps 2` for a tiny native CPU fit, exact FULL replay and signed RAW reload. A real fit uses CUDA and the pinned local MOSS checkpoint.
 
-```bash
-python3.12 -m venv .venv-cpu
-. .venv-cpu/bin/activate
-python -m pip install --require-hashes -r requirements-runtime-cpu.lock
-python -m pip install --no-deps 'particle-sliders-core[serialization] @ git+https://github.com/HyperGAN/particle-sliders.git@c13890f8e2a1ecf1dc8eb9f2a37f9187cb9fea78#subdirectory=packages/particle-sliders-core'
-python -m pip install --no-deps 'hypergan @ git+https://github.com/HyperGAN/HyperGAN.git@5f368a3770cf5bdae0448995c9f76e29af8049f7'
-python -m pip install --no-deps .
-python -m pip check
-moss-sliders --help
-moss-sliders smoke --receipt outputs/gan-smoke.json
-```
-
-`moss-hndl` remains a compatibility command for the same current native path.
-`profiles/hypergan-hndl` no longer selects a different core from the base package.
-The old root `uv.lock`/`requirements-cpu.lock` and base PG0.9.1 lock are archived
-unchanged in [profiles/legacy-pg091](profiles/legacy-pg091/README.md).
+The archived HNDL environment is specified in [profiles/hypergan-hndl](profiles/hypergan-hndl). Run `moss-hndl` there for the explicit native HNDL profile.
 
 To install the optional local web UI, run `python -m pip install ".[ui]"`
 after installing the base runtime. Gradio 6.33 supports the Pillow 13 version in
@@ -67,16 +40,15 @@ the CPU lock.
 The merged core frontend discovers the installed product profiles:
 
 ```bash
-particle-slider train --config examples/warm-light.json --profile moss --check --no-reporting
-particle-slider train --config examples/warm-light.json --profile moss --out /new/run
+particle-slider train --config examples/prism-motion.json --profile moss --check --no-reporting
+particle-slider train --config examples/prism-motion.json --profile moss --out /new/run
 ```
 
 The general native frontend profile retains its `source_only` runtime status;
 the scoped research measurement above does not change that metadata. `--check`
 validates recipe/runtime sources without loading weights.
 Execution uses this product's native factory and existing CUDA/local-cache gate.
-To run the bounded CPU architecture fixture, explicitly select its profile and
-`dummy=true` recipe:
+To run the historical HNDL CPU fixture, use its pinned environment and explicitly select the fixture profile and recipe:
 
 ```bash
 particle-slider train --config examples/cpu-fixture.json --profile moss-cpu-fixture --out /new/cpu-fixture --no-reporting
@@ -176,22 +148,21 @@ adapter and private result bundle remain private.
 
 ## Train a concept
 
-The example JSON recipes explicitly name `engine_gan_only`, ParticleGAN `0.11.0`,
-`bispf_optimized`, and batch size. Recipes from the old MSE trainer fail validation.
+The fresh example uses the paired-form defaults. The older warm-light and watercolor JSON files explicitly name their HNDL recipe and require its archived environment.
 Training and inference preflight the full native chat template before any
 encoder forward. An over-budget prompt fails instead of being silently truncated.
 
 ```bash
-moss-sliders train --config examples/warm-light.json \
+moss-sliders train --config examples/prism-motion.json \
   --output checkpoints/new-gan-run --device cuda:0
 ```
 
 Model loading is local-only unless `--download` is explicitly supplied. Real runs
 require coordinator GPU admission. For each frozen neutral rollout state the two
 signed teachers are `base +/- strength * (positive - negative)`. The student uses
-the neutral caption. Critic conditions contain mask-weighted normalized neutral
-Qwen features plus native time, sign and strength. Frozen edit RMS from training
-states sets the response coordinate scale; no reconstruction/MSE loss is trained.
+the neutral caption. Each paired critic condition contains the complete signed
+target velocity followed by the matching neutral velocity. The response scale
+is 1 and the shared real/fake reference noise uses sigma 0.15.
 The shared recipe owns both optimizers and its public adversarial/penalty terms.
 The four-step rollout uses the actual SFT scheduler grid approximately
 `[1000, 910, 717, 24]`; rendering below uses a distinct 50-step grid. See
@@ -199,18 +170,18 @@ The four-step rollout uses the actual SFT scheduler grid approximately
 grids, historical provenance and the remaining native quality gap.
 
 The output is a new directory containing `run.json`, metrics, immutable full-game
-checkpoints and an `adapter/` portable v2 export. For an interrupted run, use a new
+checkpoints and an `adapter/` directory with a self-contained cycle28 RAW export. For an interrupted run, use a new
 output directory and the original full checkpoint and unchanged recipe:
 
 ```bash
-moss-sliders train --config examples/warm-light.json \
+moss-sliders train --config examples/prism-motion.json \
   --resume checkpoints/new-gan-run/checkpoints/step-000010 \
   --output checkpoints/resumed-gan-run --device cuda:0
 ```
 
 Resume restores actual completed steps, both optimizers, critic, adapter, model
 RNG, independent noise/row streams, shuffled orders, cursors and exposure counts.
-The total budget remains the original recipe's budget. Model, prompt, conditioning,
+The optimizer horizon stays at 1024. The requested stop can be extended up to that horizon. Model, prompt, conditioning,
 source, runtime, recipe or objective changes fail closed. Adapter-only exports and
 legacy MSE optimizer packets cannot resume a GAN run. Existing source-bound native
 campaign checkpoints must continue under their original admitted runtime; package
@@ -276,6 +247,8 @@ execution remain unqualified. Existing commands, defaults, cohorts and measured
 learning-rate results are unchanged.
 
 ## Merge signed adapters
+
+The static LoRA merge below applies to historical linear adapters. A cycle28 RAW carries its nonlinear branches and shared cloud as a standalone native artifact.
 
 With the core merge CLI installed, pass the `adapter.safetensors` inside
 each native MOSS export alongside its `slider.json`. To make a trained adapter

@@ -121,6 +121,9 @@ def load_slider(transformer, directory):
         from .merge import FORMAT, load_merged
         with safe_open(str(path), framework="pt") as archive:
             header = archive.metadata() or {}
+        if header.get("format") == "moss-image-cycle28-raw-v1":
+            from .paired_raw import load_raw
+            return load_raw(transformer, path)
         if header.get("format") == FORMAT or (header.get("format") in (V1, V2) and "moss" in header):
             return load_merged(transformer, path)
     if path.is_file() or not (path / "slider.json").is_file():
@@ -128,6 +131,9 @@ def load_slider(transformer, directory):
                          "must be validated with MossCampaignRun.load_adapter and their original "
                          "cache/model identity, then exported as a portable v2 adapter.")
     manifest = json.loads((path / "slider.json").read_text())
+    if manifest["format"] == "moss-image-cycle28-raw-v1":
+        from .paired_raw import load_raw
+        return load_raw(transformer, path)
     if (manifest["format"] not in (V1, V2)
             or (manifest["base_model"], manifest["revision"]) != (MODEL_ID, MODEL_REVISION)):
         raise ValueError("Adapter format, model or pinned revision mismatch")
@@ -145,6 +151,9 @@ def load_slider(transformer, directory):
         schema[f"residuals.{i}.up.weight"] = (modules[name].out_features, rank)
     if manifest["format"] == V2:
         from particle_sliders.engine import PG_VERSION
+        if PG_VERSION != manifest.get("pg_version") and manifest.get("pg_version") in {"0.9.1", "0.9.4", "0.11.0"}:
+            from .merge import load_merged
+            return load_merged(transformer, path / "adapter.safetensors")
         if ((manifest.get("objective"), manifest.get("pg_version"), manifest.get("preset"))
                 != ("engine_gan_only", PG_VERSION, "bispf_optimized")):
             raise ValueError("GAN adapter objective, ParticleGAN version or preset mismatch")
