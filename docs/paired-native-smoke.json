@@ -1,0 +1,91 @@
+{
+  "schema": "moss-paired-native-smoke-v1",
+  "base_model": "OpenMOSS-Team/MOSS-Image-SFT",
+  "base_revision": "fc5de0d56fc910cbca6f6625a70f5f582b26deb1",
+  "product_commit": "30d09e16cb20519275b51e424300edb04659bc0a",
+  "particle_sliders_core_commit": "3a7f9c4883c69e6126cc5a023d81ca3f5ffdb2b0",
+  "particlegan": "0.16.2",
+  "training_entrypoint": "moss_sliders.execution.build_training",
+  "training": {
+    "profile": "anima-2b-v2",
+    "pg_version": "0.16.2",
+    "preset": "unified_v17",
+    "objective": "paired_form",
+    "steps": 2,
+    "seed": 1,
+    "batch_size": 2,
+    "rank": 16,
+    "lr": 0.00075,
+    "resolution": 256,
+    "rollout_steps": 2,
+    "strength": 1.0,
+    "max_sequence_length": 256,
+    "neutral": "A dancer in a dim white room, frozen mid-step.",
+    "positive": "A dancer in a dim white room, frozen mid-step with long-exposure ultraviolet ribbons tracing motion.",
+    "negative": "A dancer in a dim white room, frozen mid-step, static, flat grey ambient light."
+  },
+  "formulation": {
+    "formulation": "anima-2b-v2",
+    "generator": "cycle28",
+    "rank": 16,
+    "alpha": 8,
+    "particles": 256,
+    "particle_dim": 4,
+    "router_width": 16,
+    "branch_width": 96,
+    "routing": "dense-softmax",
+    "shared_cloud": true,
+    "zero_init_up": true,
+    "critic": "paired-form-mlp",
+    "critic_width": 128,
+    "hidden_layers": 2,
+    "per_position": true,
+    "spectral_norm": true,
+    "condition": "target-neutral",
+    "coordinates": "absolute",
+    "score_bound": 0,
+    "preset": "unified_v17",
+    "sigma": 0.15,
+    "response_scale": 1.0,
+    "weights": "RAW",
+    "ema_decay": null
+  },
+  "optimizer_horizon": 1024,
+  "gpu": "NVIDIA RTX A6000",
+  "start_utc": "2026-12-06T18:14:58.517424+00:00",
+  "end_utc": "2026-12-06T18:16:44.813262+00:00",
+  "wall_seconds": 106.295838,
+  "metrics": [
+    {
+      "step": 1,
+      "g_loss": 2.3676059246063232,
+      "d_loss": 1.0654771327972412,
+      "prior_regularization": 0.001802177052013576
+    },
+    {
+      "step": 2,
+      "g_loss": 1.9895747900009155,
+      "d_loss": 1.0396568775177002,
+      "prior_regularization": 0.001758961589075625
+    }
+  ],
+  "pretrained_native_check": {
+    "steps": 2,
+    "signed_reload": "bit-exact at -1,0,+1",
+    "targets": 168,
+    "response_shape": [
+      1,
+      128,
+      16,
+      16
+    ],
+    "peak_cuda_gib": 15.672430515289307,
+    "signed_mean_abs_change": 0.0056610191240906715
+  },
+  "raw": {
+    "format": "moss-image-cycle28-raw-v1",
+    "sha256": "73da519d2b3a00c98ceb6b61432be5333ad746091d4519574c2e14d539b63d3a",
+    "bytes": 81876976
+  },
+  "held_out_effect_quality_evaluated": false
+}
