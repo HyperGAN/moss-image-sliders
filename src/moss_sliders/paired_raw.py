@@ -13,14 +13,15 @@ from . import MODEL_ID, MODEL_REVISION
 
 def save_raw(slider, directory, training, step):
     from particle_sliders.anima_v2 import geometry
+
     from .paired import PG_VERSION, RAW
     directory = Path(directory)
     state = {k: v.detach().cpu().contiguous() for k, v in slider.state_dict().items()}
     if any(t.dtype != torch.float32 or not t.isfinite().all() for t in state.values()):
         raise ValueError("RAW adapter requires finite FP32 tensors")
-    manifest = dict(format=RAW, base_model=MODEL_ID, revision=MODEL_REVISION,
-                    targets=slider.names, geometry=geometry(), response_layout="BCHW",
-                    pg_version=PG_VERSION, completed_steps=step, training=training)
+    manifest = {"format": RAW, "base_model": MODEL_ID, "revision": MODEL_REVISION,
+                    "targets": slider.names, "geometry": geometry(), "response_layout": "BCHW",
+                    "pg_version": PG_VERSION, "completed_steps": step, "training": training}
     directory.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=directory.parent) as folder:
         stage = Path(folder) / "adapter"
@@ -37,7 +38,8 @@ def save_raw(slider, directory, training, step):
 
 def read_raw(path):
     from particle_sliders.anima_v2 import geometry
-    from .paired import RAW, PG_VERSION
+
+    from .paired import PG_VERSION, RAW
     path = Path(path)
     weights = path / "adapter.safetensors" if path.is_dir() else path
     with safe_open(str(weights), framework="pt") as archive:

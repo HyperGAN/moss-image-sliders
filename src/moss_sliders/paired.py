@@ -1,17 +1,17 @@
 """Cycle28 on native MOSS attention with paired adversarial velocity supervision."""
+import json
+import math
 from dataclasses import replace
 from hashlib import sha256
 from importlib.metadata import version
-import json
-import math
 from pathlib import Path
 
 import torch
-from torch import nn
 from particle_sliders import anima_v2 as architecture
-from particle_sliders.backends import ResponseRow, checkpoint_with_adapter_scale
 from particle_sliders.anima_v2_game import AnimaV2Game
+from particle_sliders.backends import ResponseRow, checkpoint_with_adapter_scale
 from particle_sliders.routed_mixer import Mixer
+from torch import nn
 
 from . import MODEL_ID, MODEL_REVISION
 from .gan import GanRun, restore_checkpoint, save_checkpoint
@@ -23,9 +23,9 @@ PROFILE = architecture.PROFILE
 RAW = "moss-image-cycle28-raw-v1"
 PG_VERSION = architecture.PG_VERSION
 HORIZON = 1024
-DEFAULTS = dict(profile=PROFILE, pg_version=PG_VERSION, preset=architecture.PRESET,
-                objective="paired_form", steps=448, seed=1, batch_size=2, rank=16,
-                lr=.00075, resolution=512, rollout_steps=4, strength=1., max_sequence_length=256)
+DEFAULTS = {"profile": PROFILE, "pg_version": PG_VERSION, "preset": architecture.PRESET,
+                "objective": "paired_form", "steps": 448, "seed": 1, "batch_size": 2, "rank": 16,
+                "lr": .00075, "resolution": 512, "rollout_steps": 4, "strength": 1., "max_sequence_length": 256}
 
 
 def verify_runtime():
@@ -88,14 +88,11 @@ class PairedSlider(nn.Module):
 
     def checkpoint_blocks(self, network):
         for block in self.mixer.transformer.layers:
-            self._checkpointed_blocks.append((block, block.forward))
-            checkpoint_with_adapter_scale(block, network)
+            self._checkpointed_blocks.append(checkpoint_with_adapter_scale(block, network))
 
     def detach(self):
-        for block, original in self._checkpointed_blocks:
-            block.forward = original
-            if hasattr(block, "_adapter_scale_checkpoint"):
-                del block._adapter_scale_checkpoint
+        for handle in reversed(self._checkpointed_blocks):
+            handle.close()
         self._checkpointed_blocks.clear()
         if self.mixer.handles:
             self.mixer.close()
@@ -163,8 +160,8 @@ def train_to_budget(run, output, recipe, *, resume=None, checkpoint_every=32):
         raise ValueError("Checkpoint already exceeds the requested training budget")
     output = Path(output)
     output.mkdir(parents=True, exist_ok=False)
-    provenance = dict(recipe=recipe, resumed_from=str(resume) if resume else None,
-                      initial_completed_steps=run.game.completed_steps)
+    provenance = {"recipe": recipe, "resumed_from": str(resume) if resume else None,
+                      "initial_completed_steps": run.game.completed_steps}
     (output / "run.json").write_text(json.dumps(provenance, indent=2) + "\n")
     with (output / "metrics.jsonl").open("x") as metrics:
         while run.game.completed_steps < recipe["steps"]:

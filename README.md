@@ -160,9 +160,9 @@ moss-sliders train --config examples/prism-motion.json \
 Model loading is local-only unless `--download` is explicitly supplied. Real runs
 require coordinator GPU admission. For each frozen neutral rollout state the two
 signed teachers are `base +/- strength * (positive - negative)`. The student uses
-the neutral caption. Critic conditions contain mask-weighted normalized neutral
-Qwen features plus native time, sign and strength. Frozen edit RMS from training
-states sets the response coordinate scale; no reconstruction/MSE loss is trained.
+the neutral caption. Each paired critic condition contains the complete signed
+target velocity followed by the matching neutral velocity. The response scale
+is 1 and the shared real/fake reference noise uses sigma 0.15.
 The shared recipe owns both optimizers and its public adversarial/penalty terms.
 The four-step rollout uses the actual SFT scheduler grid approximately
 `[1000, 910, 717, 24]`; rendering below uses a distinct 50-step grid. See
@@ -170,7 +170,7 @@ The four-step rollout uses the actual SFT scheduler grid approximately
 grids, historical provenance and the remaining native quality gap.
 
 The output is a new directory containing `run.json`, metrics, immutable full-game
-checkpoints and an `adapter/` portable v2 export. For an interrupted run, use a new
+checkpoints and an `adapter/` directory with a self-contained cycle28 RAW export. For an interrupted run, use a new
 output directory and the original full checkpoint and unchanged recipe:
 
 ```bash
@@ -181,7 +181,7 @@ moss-sliders train --config examples/prism-motion.json \
 
 Resume restores actual completed steps, both optimizers, critic, adapter, model
 RNG, independent noise/row streams, shuffled orders, cursors and exposure counts.
-The total budget remains the original recipe's budget. Model, prompt, conditioning,
+The optimizer horizon stays at 1024. The requested stop can be extended up to that horizon. Model, prompt, conditioning,
 source, runtime, recipe or objective changes fail closed. Adapter-only exports and
 legacy MSE optimizer packets cannot resume a GAN run. Existing source-bound native
 campaign checkpoints must continue under their original admitted runtime; package
@@ -247,6 +247,8 @@ execution remain unqualified. Existing commands, defaults, cohorts and measured
 learning-rate results are unchanged.
 
 ## Merge signed adapters
+
+The static LoRA merge below applies to historical linear adapters. A cycle28 RAW carries its nonlinear branches and shared cloud as a standalone native artifact.
 
 With the core merge CLI installed, pass the `adapter.safetensors` inside
 each native MOSS export alongside its `slider.json`. To make a trained adapter

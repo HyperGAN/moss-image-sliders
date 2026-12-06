@@ -21,8 +21,8 @@ def test_fresh_cpu_update_resume_and_portable_signed_reload():
 
 
 def test_native_profile_condition_axes_and_checkpoint_identity(tmp_path):
-    config = validate_training(dict(dummy=True, neutral="studio", positive="sun", negative="moon",
-                                    resolution=32, rollout_steps=2, steps=1), fixture=True)
+    config = validate_training({"dummy": True, "neutral": "studio", "positive": "sun", "negative": "moon",
+                                    "resolution": 32, "rollout_steps": 2, "steps": 1}, fixture=True)
     assert config["profile"] == "anima-2b-v2" and config["rank"] == 16
     run = build_training(config, fixture=True)
     try:
