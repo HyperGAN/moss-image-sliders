@@ -77,8 +77,14 @@ def validate_config(config, *, pg_version="0.11.0", fixture=False):
     return config
 
 
-def main(argv=None, *, runtime_profile="hypergan-hndl-engine"):
+def main(argv=None, *, runtime_profile=None):
     args = parser().parse_args(argv)
+    if runtime_profile is None:
+        runtime_profile = "anima-2b-v2"
+        if args.command == "train":
+            recipe = json.loads(args.config.read_text())
+            if "profile" not in recipe and recipe.get("preset") == "bispf_optimized":
+                runtime_profile = "hypergan-hndl-engine"
     pg_version = "0.11.0" if runtime_profile == "hypergan-hndl-engine" else "0.9.1"
     if runtime_profile == "hypergan-hndl-engine":
         from .native_hndl import verify_runtime
@@ -87,6 +93,8 @@ def main(argv=None, *, runtime_profile="hypergan-hndl-engine"):
         pg_version = "0.11.0"
         if args.command in ("train-campaign", "ui"):
             raise RuntimeError("Current MOSS does not qualify legacy cached campaigns or UI; see docs/pg094-current.md")
+    if runtime_profile == "anima-2b-v2" and args.command == "train-campaign":
+        raise RuntimeError("Run legacy cached campaigns in their original pinned profile")
     if args.command == "doctor":
         import os
         import shutil
@@ -104,8 +112,13 @@ def main(argv=None, *, runtime_profile="hypergan-hndl-engine"):
     if args.command == "smoke":
         if not 1 <= args.steps <= 20:
             raise ValueError("Smoke tests are bounded to 1..20 steps")
-        from .smoke import run_smoke
-        receipt = json.dumps(run_smoke(args.steps, runtime_profile=runtime_profile), indent=2)
+        if runtime_profile == "anima-2b-v2":
+            from .paired_smoke import smoke
+            result = smoke(args.steps)
+        else:
+            from .smoke import run_smoke
+            result = run_smoke(args.steps, runtime_profile=runtime_profile)
+        receipt = json.dumps(result, indent=2)
         if args.receipt:
             args.receipt.parent.mkdir(parents=True, exist_ok=True)
             args.receipt.write_text(receipt + "\n")
@@ -120,7 +133,12 @@ def main(argv=None, *, runtime_profile="hypergan-hndl-engine"):
             value = getattr(args, key)
             if value is not None:
                 config[key] = value
-        config = validate_config(config, pg_version=pg_version)
+        if runtime_profile == "anima-2b-v2":
+            from .paired import validate, verify_runtime
+            config = validate(config)
+            verify_runtime()
+        else:
+            config = validate_config(config, pg_version=pg_version)
     elif args.command == "train-campaign":
         if not 1 <= args.steps <= 3840 or not 2 <= args.batch_size <= 512:
             raise ValueError("Invalid campaign steps or batch size")
@@ -149,7 +167,10 @@ def main(argv=None, *, runtime_profile="hypergan-hndl-engine"):
         return
     # Resolve the actual shared dependency before loading any large components.
     if args.command == "train":
-        from .gan import build_run, train_to_budget
+        if runtime_profile == "anima-2b-v2":
+            from .paired import build_run, train_to_budget
+        else:
+            from .gan import build_run, train_to_budget
     else:
         from .sampling import render
     from .backend import load_pipeline
@@ -160,9 +181,12 @@ def main(argv=None, *, runtime_profile="hypergan-hndl-engine"):
         contexts = encode_training_prompts(
             pipe, [config[key] for key in ("neutral", "positive", "negative")], args.device,
             config["max_sequence_length"])
-        run = build_run(pipe, contexts, config, runtime_profile=runtime_profile)
-        train_to_budget(run, args.output, config, resume=args.resume,
-                        checkpoint_every=args.checkpoint_every)
+        options = {} if runtime_profile == "anima-2b-v2" else {"runtime_profile": runtime_profile}
+        run = build_run(pipe, contexts, config, **options)
+        try:
+            train_to_budget(run, args.output, config, resume=args.resume, checkpoint_every=args.checkpoint_every)
+        finally:
+            run.slider.detach()
     else:
         from .artifacts import load_slider
         slider = load_slider(pipe.transformer, args.adapter)

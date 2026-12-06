@@ -3,7 +3,7 @@
 Install the current product and exact shared core in a separate environment as
 shown in README.md. The installed `moss` and `moss-cpu-fixture` profiles use
 `particle-slider train`, the merged isolated execution API, and a product-owned
-native worker/factory. Every GAN update still executes `ConditionalPG095`.
+native worker/factory. Fresh jobs use the cycle28 generator and paired-form critic with stock ParticleGAN 0.16.2 unified_v17 updates.
 
 `moss` is source_only: CPU source and software checks do not qualify pretrained
 CUDA/BF16/offload/media output. Its execution keeps the existing pinned model,
@@ -12,7 +12,7 @@ the recipe, complete resume-file presence and exact source/runtime closure; it
 does not load a pretrained model or promise device/model readiness.
 
 `moss-cpu-fixture` is fixture: it requires `dummy=true`, device cpu, at most 20
-updates, rank 4, 64px, four rollout positions and batch 4. It uses a tiny random
+updates, 64px and four rollout positions. The paired profile fixes rank 16 and batch 2; the explicit historical HNDL fixture limits rank and batch to 4. It uses a tiny random
 native MOSS architecture; no model files are downloaded. It writes ordinary
 shared-game full checkpoints and portable adapter exports labelled dummy=true.
 The shared dispatcher owns process isolation and output/progress bookkeeping;
@@ -28,4 +28,4 @@ The old machine-local bridge on feat/unified-training-command-20261104 is a
 separate source-bound experiment and is unchanged. Its provenance does not
 qualify this portable factory. Historical source cohorts remain separate.
 
-Current source uses core0.13.0/PG0.9.5 and product profile `hypergan-hndl-v3-pg095`. Old PG094 full-state/portable GAN packets require their original environment; fresh native qualification remains pending.
+Historical `hypergan-hndl-v3-pg095` full-state checkpoints require their original core 0.13.0 and ParticleGAN 0.9.5 environment.
