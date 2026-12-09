@@ -1,14 +1,17 @@
 import json
+from hashlib import sha256
 
 import pytest
 import torch
-from safetensors.torch import load_file
+from safetensors import safe_open
+from safetensors.torch import load_file, save_file
 
 from moss_sliders.artifacts import load_slider, save_slider
 from moss_sliders.execution import build_training, validate_training
 from moss_sliders.lora import Slider
 from moss_sliders.merge import export_portable
-from moss_sliders.paired import PG_VERSION, RAW, train_to_budget
+from moss_sliders.paired import PG_VERSION, RAW, PairedSlider, train_to_budget
+from moss_sliders.paired_raw import save_raw
 from moss_sliders.paired_smoke import smoke
 from moss_sliders.smoke import tiny_model
 
@@ -18,6 +21,31 @@ def test_fresh_cpu_update_resume_and_portable_signed_reload():
     assert result["targets"] == 8 and result["full_replay"]
     assert result["runtime"]["pg_version"] == PG_VERSION
     assert result["raw_reload_scales"] == [-1, 0, 1]
+
+
+@pytest.mark.parametrize("stamp", [PG_VERSION, "0.16.2"])
+def test_paired_raw_loads_current_and_previous_release(tmp_path, stamp):
+    model = tiny_model()
+    slider = PairedSlider(model)
+    folder = tmp_path / "adapter"
+    save_raw(slider, folder, {}, 0)
+    weights = folder / "adapter.safetensors"
+    if stamp != PG_VERSION:
+        with safe_open(weights, framework="pt") as archive:
+            metadata = archive.metadata()
+        saved = json.loads(metadata["moss"])
+        saved["pg_version"] = stamp
+        metadata["moss"] = json.dumps(saved)
+        save_file(load_file(weights), weights, metadata=metadata)
+        saved["adapter_sha256"] = sha256(weights.read_bytes()).hexdigest()
+        (folder / "slider.json").write_text(json.dumps(saved))
+
+    restored = load_slider(model, folder)
+    try:
+        for key, value in slider.state_dict().items():
+            torch.testing.assert_close(restored.state_dict()[key], value, rtol=0, atol=0)
+    finally:
+        restored.detach()
 
 
 def test_native_profile_condition_axes_and_checkpoint_identity(tmp_path):

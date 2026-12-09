@@ -37,17 +37,18 @@ def save_raw(slider, directory, training, step):
 
 
 def read_raw(path):
-    from particle_sliders.anima_v2 import geometry
+    from particle_sliders.anima_v2 import PG_RAW_VERSIONS, geometry
 
-    from .paired import PG_VERSION, RAW
+    from .paired import RAW
     path = Path(path)
     weights = path / "adapter.safetensors" if path.is_dir() else path
     with safe_open(str(weights), framework="pt") as archive:
         header = archive.metadata() or {}
     manifest = json.loads(header.get("moss", "{}"))
     if ((header.get("format"), manifest.get("format"), manifest.get("base_model"), manifest.get("revision"),
-         manifest.get("response_layout"), manifest.get("pg_version")) !=
-            (RAW, RAW, MODEL_ID, MODEL_REVISION, "BCHW", PG_VERSION) or manifest.get("geometry") != geometry()):
+         manifest.get("response_layout")) != (RAW, RAW, MODEL_ID, MODEL_REVISION, "BCHW")
+            or manifest.get("pg_version") not in PG_RAW_VERSIONS
+            or manifest.get("geometry") != geometry()):
         raise ValueError("Unexpected MOSS cycle28 RAW identity")
     if path.is_dir():
         sidecar = json.loads((path / "slider.json").read_text())

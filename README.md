@@ -2,7 +2,7 @@
 
 # MOSS-Image Sliders
 
-Fresh `moss-sliders train` and `particle-slider train --profile moss` jobs use the Anima V2 paired-form profile on the pinned MOSS-Image transformer. Every native attention Q/K/V/O projection has a rank-16 cycle28 branch (alpha 8, width 96, router width 16) sharing a 256×4 particle bank. The spectrally normalized width-128 critic scores target and candidate against the same neutral at each native velocity position. ParticleGAN 0.16.2 owns the unified_v17 updates with sigma 0.15, response scale 1 and RAW weights.
+Fresh `moss-sliders train` and `particle-slider train --profile moss` jobs use the Anima V2 paired-form profile on the pinned MOSS-Image transformer. Every native attention Q/K/V/O projection has a rank-16 cycle28 branch (alpha 8, width 96, router width 16) sharing a 256×4 particle bank. The spectrally normalized width-128 critic scores target and candidate against the same neutral at each native velocity position. ParticleGAN 0.17.0 owns the unified_v17 updates with sigma 0.15, response scale 1 and RAW weights.
 
 A two-update fit on the pretrained MOSS transformer exercised all 168 denoising projections. Reloading the RAW reproduced the −1, 0 and +1 native velocity responses bit for bit. [Machine receipt and RAW digest](docs/paired-native-smoke.json)
 
