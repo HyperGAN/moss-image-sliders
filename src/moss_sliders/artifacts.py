@@ -114,6 +114,10 @@ def save_slider(slider, directory, training=None):
     (path / "slider.json").write_text(json.dumps(manifest, indent=2) + "\n")
 
 
+# Paired RAW formats: the joint2 winner and archived cycle28 (anima-2b-v2) exports.
+PAIRED_RAWS = ("moss-image-joint2-raw-v1", "moss-image-cycle28-raw-v1")
+
+
 def load_slider(transformer, directory):
     path = Path(directory)
     if path.is_file() and path.suffix == ".safetensors":
@@ -121,7 +125,7 @@ def load_slider(transformer, directory):
         from .merge import FORMAT, load_merged
         with safe_open(str(path), framework="pt") as archive:
             header = archive.metadata() or {}
-        if header.get("format") == "moss-image-cycle28-raw-v1":
+        if header.get("format") in PAIRED_RAWS:
             from .paired_raw import load_raw
             return load_raw(transformer, path)
         if header.get("format") == FORMAT or (header.get("format") in (V1, V2) and "moss" in header):
@@ -131,7 +135,7 @@ def load_slider(transformer, directory):
                          "must be validated with MossCampaignRun.load_adapter and their original "
                          "cache/model identity, then exported as a portable v2 adapter.")
     manifest = json.loads((path / "slider.json").read_text())
-    if manifest["format"] == "moss-image-cycle28-raw-v1":
+    if manifest["format"] in PAIRED_RAWS:
         from .paired_raw import load_raw
         return load_raw(transformer, path)
     if (manifest["format"] not in (V1, V2)

@@ -2,11 +2,11 @@
 
 # MOSS-Image Sliders
 
-Fresh `moss-sliders train` and `particle-slider train --profile moss` jobs use the Anima V2 paired-form profile on the pinned MOSS-Image transformer. Every native attention Q/K/V/O projection has a rank-16 cycle28 branch (alpha 8, width 96, router width 16) sharing a 256×4 particle bank. The spectrally normalized width-128 critic scores target and candidate against the same neutral at each native velocity position. ParticleGAN 0.17.0 owns the unified_v17 updates with sigma 0.15, response scale 1 and RAW weights.
+Fresh `moss-sliders train` and `particle-slider train --profile moss` jobs use the `particle-joint2-r16-v1` profile, the current leaderboard winner, on the pinned MOSS-Image transformer. Every native attention Q/K/V/O projection has its own rank-16 down, router (width 16) and zero-initialized up (alpha 8). All branches share one width-384 mixing net and one 256×4 particle bank. The width-128 joint2 critic reads each [candidate, target, neutral] triplet at every native velocity position in one spectrally normalized encoder and scores `0.5 * (J(c, t, n) − J(t, c, n))`, mean-pooled, so the target itself scores exactly zero. Particle Sliders core 0.17.0 and ParticleGAN 0.17.0 own the unified_v17 updates with sigma 0.15, response scale 1 and RAW weights. Archived `anima-2b-v2` (cycle28) RAWs still load, and an explicit `"profile": "anima-2b-v2"` recipe resumes their FULL checkpoints. The cycle28 code in `moss_sliders/paired.py` is kept byte-identical because those checkpoints record its sha256; joint2 lives in `moss_sliders/paired_joint2.py`.
 
-A two-update fit on the pretrained MOSS transformer exercised all 168 denoising projections. Reloading the RAW reproduced the −1, 0 and +1 native velocity responses bit for bit. [Machine receipt and RAW digest](docs/paired-native-smoke.json)
+A two-update fit on the pretrained MOSS transformer exercised all 168 denoising projections. Reloading the RAW reproduced the −1, 0 and +1 native velocity responses bit for bit. [Machine receipt and RAW digest](docs/paired-native-smoke.json); that run predates the joint2 port and used the cycle28 profile.
 
-Pass three prompts as in [examples/prism-motion.json](examples/prism-motion.json). Fresh defaults are 448 updates on a 1024-step horizon, batch 2 and seed 1. The generator, critic and particle learning rates are 0.00075, 0.009 and 0.03. A FULL checkpoint restores the optimizer and training streams. The standalone RAW exports contain the cycle28 bank and branches used for inference.
+Pass three prompts as in [examples/prism-motion.json](examples/prism-motion.json). Fresh defaults are 448 updates on a 1024-step horizon, batch 2 and seed 1. The generator, critic and particle learning rates are 0.00075, 0.009 and 0.03. A FULL checkpoint restores the optimizer and training streams. The standalone RAW exports (`moss-image-joint2-raw-v1`) contain the bank, shared net and branches used for inference.
 
 Explicit older recipes and full checkpoints use their original environments. The HNDL 0.11 profile and historical linear adapter loader are retained.
 
@@ -172,7 +172,7 @@ The four-step rollout uses the actual SFT scheduler grid approximately
 grids, historical provenance and the remaining native quality gap.
 
 The output is a new directory containing `run.json`, metrics, immutable full-game
-checkpoints and an `adapter/` directory with a self-contained cycle28 RAW export. For an interrupted run, use a new
+checkpoints and an `adapter/` directory with a self-contained joint2 RAW export. For an interrupted run, use a new
 output directory and the original full checkpoint and unchanged recipe:
 
 ```bash
@@ -250,7 +250,7 @@ learning-rate results are unchanged.
 
 ## Merge signed adapters
 
-The static LoRA merge below applies to historical linear adapters. A cycle28 RAW carries its nonlinear branches and shared cloud as a standalone native artifact.
+The static LoRA merge below applies to historical linear adapters. A joint2 (or archived cycle28) RAW carries its nonlinear branches, shared net and shared cloud as a standalone native artifact.
 
 With the core merge CLI installed, pass the `adapter.safetensors` inside
 each native MOSS export alongside its `slider.json`. To make a trained adapter

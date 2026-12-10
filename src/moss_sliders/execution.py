@@ -7,6 +7,8 @@ import argparse
 import json
 from pathlib import Path
 
+from .cli import PAIRED_PROFILES
+
 
 def profile():
     return dict(schema="particle-slider-profile-v1", name="moss",
@@ -31,10 +33,10 @@ def validate_training(value, *, fixture=False):
     value = dict(value)
     if fixture and value.pop("dummy", None) is not True:
         raise ValueError("CPU fixture requires explicit dummy=true")
-    if value.get("profile") == "anima-2b-v2" or (
+    if value.get("profile") in PAIRED_PROFILES or (
             "profile" not in value and value.get("preset", "unified_v17") == "unified_v17"):
-        from .paired import validate
-        config = validate(value, fixture=fixture)
+        from .paired_joint2 import PROFILE, module_for
+        config = module_for(value.get("profile", PROFILE)).validate(value, fixture=fixture)
     else:
         config = validate_config(value, fixture=fixture)
     if fixture and (config["steps"] > 20 or config["resolution"] > 64 or
@@ -65,9 +67,9 @@ def build_training(config, *, fixture=False, device=None):
         contexts = encode_training_prompts(
             pipe, [config[key] for key in ("neutral", "positive", "negative")],
             device, config["max_sequence_length"])
-    if config.get("profile") == "anima-2b-v2":
-        from .paired import build_run
-        return build_run(pipe, contexts, config, fixture=fixture)
+    if config.get("profile") in PAIRED_PROFILES:
+        from .paired_joint2 import module_for
+        return module_for(config["profile"]).build_run(pipe, contexts, config, fixture=fixture)
     from .native_hndl import build_hndl_run
     return build_hndl_run(pipe, contexts, config)
 
@@ -100,12 +102,15 @@ def main(argv=None):
     if args.resume and not all((args.resume / name).is_file()
                                for name in ("checkpoint.json", "training.pt")):
         raise FileNotFoundError("A complete full GAN checkpoint is required for resume")
-    if config.get("profile") == "anima-2b-v2":
-        from .paired import train_to_budget, verify_runtime
+    if config.get("profile") in PAIRED_PROFILES:
+        from .paired_joint2 import module_for
+        paired = module_for(config["profile"])
+        train_to_budget = paired.train_to_budget
+        identity = paired.verify_runtime()
     else:
         from .gan import train_to_budget
         from .native_hndl import verify_runtime
-    identity = verify_runtime()
+        identity = verify_runtime()
     qualification = "fixture" if args.fixture else "source_only"
     if args.check:
         print(json.dumps(dict(status="checked", qualification=qualification,

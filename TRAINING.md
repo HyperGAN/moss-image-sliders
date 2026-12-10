@@ -3,7 +3,7 @@
 Install the current product and exact shared core in a separate environment as
 shown in README.md. The installed `moss` and `moss-cpu-fixture` profiles use
 `particle-slider train`, the merged isolated execution API, and a product-owned
-native worker/factory. Fresh jobs use the cycle28 generator and paired-form critic with stock ParticleGAN 0.17.0 unified_v17 updates.
+native worker/factory. Fresh jobs use the joint2 winner (`particle-joint2-r16-v1`): the shared-net rank-16 generator and the joint2 comparator critic, with stock ParticleGAN 0.17.0 unified_v17 updates on core 0.17.0.
 
 `moss` is source_only: CPU source and software checks do not qualify pretrained
 CUDA/BF16/offload/media output. Its execution keeps the existing pinned model,
