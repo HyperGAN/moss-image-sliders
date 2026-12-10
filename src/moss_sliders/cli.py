@@ -85,7 +85,9 @@ def main(argv=None, *, runtime_profile=None):
     args = parser().parse_args(argv)
     if runtime_profile is None:
         runtime_profile = PAIRED_PROFILES[0]
-        if args.command == "train":
+        # A missing config keeps the default here; train still reports an output
+        # collision before it reads the config below.
+        if args.command == "train" and args.config.is_file():
             recipe = json.loads(args.config.read_text())
             if "profile" not in recipe and recipe.get("preset") == "bispf_optimized":
                 runtime_profile = "hypergan-hndl-engine"
