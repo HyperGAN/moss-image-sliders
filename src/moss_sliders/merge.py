@@ -70,7 +70,7 @@ def export_portable(source, destination):
         raise ValueError("Expected a .safetensors destination")
     with safe_open(str(source), framework="pt", device="cpu") as archive:
         fmt = (archive.metadata() or {}).get("format")
-    if fmt == "moss-image-cycle28-raw-v1":
+    if fmt in ("moss-image-joint2-raw-v1", "moss-image-cycle28-raw-v1"):
         from .paired_raw import read_raw
         from shutil import copyfile
         source = Path(source)

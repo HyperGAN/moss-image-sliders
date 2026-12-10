@@ -7,7 +7,7 @@ import torch
 from .artifacts import load_slider
 from .execution import build_training
 from .gan import restore_checkpoint, save_checkpoint
-from .paired import validate, verify_runtime
+from .paired_joint2 import validate, verify_runtime
 from .paired_raw import save_raw
 from .smoke import tiny_model
 

@@ -77,10 +77,14 @@ def validate_config(config, *, pg_version="0.11.0", fixture=False):
     return config
 
 
+# The paired native runtime: fresh joint2 winner first, archived cycle28 recipes second.
+PAIRED_PROFILES = ("particle-joint2-r16-v1", "anima-2b-v2")
+
+
 def main(argv=None, *, runtime_profile=None):
     args = parser().parse_args(argv)
     if runtime_profile is None:
-        runtime_profile = "anima-2b-v2"
+        runtime_profile = PAIRED_PROFILES[0]
         if args.command == "train":
             recipe = json.loads(args.config.read_text())
             if "profile" not in recipe and recipe.get("preset") == "bispf_optimized":
@@ -93,7 +97,7 @@ def main(argv=None, *, runtime_profile=None):
         pg_version = "0.11.0"
         if args.command in ("train-campaign", "ui"):
             raise RuntimeError("Current MOSS does not qualify legacy cached campaigns or UI; see docs/pg094-current.md")
-    if runtime_profile == "anima-2b-v2" and args.command == "train-campaign":
+    if runtime_profile in PAIRED_PROFILES and args.command == "train-campaign":
         raise RuntimeError("Run legacy cached campaigns in their original pinned profile")
     if args.command == "doctor":
         import os
@@ -112,7 +116,7 @@ def main(argv=None, *, runtime_profile=None):
     if args.command == "smoke":
         if not 1 <= args.steps <= 20:
             raise ValueError("Smoke tests are bounded to 1..20 steps")
-        if runtime_profile == "anima-2b-v2":
+        if runtime_profile in PAIRED_PROFILES:
             from .paired_smoke import smoke
             result = smoke(args.steps)
         else:
@@ -133,10 +137,11 @@ def main(argv=None, *, runtime_profile=None):
             value = getattr(args, key)
             if value is not None:
                 config[key] = value
-        if runtime_profile == "anima-2b-v2":
-            from .paired import validate, verify_runtime
-            config = validate(config)
-            verify_runtime()
+        if runtime_profile in PAIRED_PROFILES:
+            from .paired_joint2 import PROFILE, module_for
+            paired = module_for(config.get("profile", PROFILE))
+            config = paired.validate(config)
+            paired.verify_runtime()
         else:
             config = validate_config(config, pg_version=pg_version)
     elif args.command == "train-campaign":
@@ -167,8 +172,10 @@ def main(argv=None, *, runtime_profile=None):
         return
     # Resolve the actual shared dependency before loading any large components.
     if args.command == "train":
-        if runtime_profile == "anima-2b-v2":
-            from .paired import build_run, train_to_budget
+        if runtime_profile in PAIRED_PROFILES:
+            from .paired_joint2 import module_for
+            paired = module_for(config["profile"])
+            build_run, train_to_budget = paired.build_run, paired.train_to_budget
         else:
             from .gan import build_run, train_to_budget
     else:
@@ -181,7 +188,7 @@ def main(argv=None, *, runtime_profile=None):
         contexts = encode_training_prompts(
             pipe, [config[key] for key in ("neutral", "positive", "negative")], args.device,
             config["max_sequence_length"])
-        options = {} if runtime_profile == "anima-2b-v2" else {"runtime_profile": runtime_profile}
+        options = {} if runtime_profile in PAIRED_PROFILES else {"runtime_profile": runtime_profile}
         run = build_run(pipe, contexts, config, **options)
         try:
             train_to_budget(run, args.output, config, resume=args.resume, checkpoint_every=args.checkpoint_every)
