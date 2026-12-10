@@ -15,6 +15,7 @@ import torch
 from particle_sliders import joint2 as architecture
 from particle_sliders.joint2_game import Joint2Game
 from particle_sliders.backends import ResponseRow
+from particle_sliders.paired_profiles import paired_conditions
 from particle_sliders.routed_mixer import Mixer
 from torch import nn
 
@@ -128,13 +129,11 @@ def build_run(pipe, contexts, cfg, *, fixture=False):
                 rows.extend(backend.prepare(replace(row, scale=sign)) for sign in (1., -1.))
             if all(torch.equal(row.target, row.neutral) for row in rows):
                 raise ValueError("No native teacher response changed across the signed prompts")
-            conditions = torch.cat([architecture.pair_condition(r.target, r.neutral, channel_axis=1) for r in rows])
+            conditions = paired_conditions(rows, channel_axis=1)
             slider.checkpoint_blocks(backend.network)
             game = Joint2Game(
                 backend, rows, critic, conditions=conditions, particles=slider.particles,
-                response_domain="continuous_field", response_scale=architecture.RESPONSE_SCALE,
-                preset=architecture.PRESET, sigma=architecture.SIGMA, total_steps=HORIZON,
-                sampling="balanced", seed=cfg["seed"], batch_size=cfg["batch_size"],
+                total_steps=HORIZON, seed=cfg["seed"], batch_size=cfg["batch_size"],
                 recipe_overrides={"lr": cfg["lr"], "d_lr_mult": .009/cfg["lr"], "prior_lr_mult": .03/cfg["lr"]})
         return GanRun(backend, game)
     except BaseException:
