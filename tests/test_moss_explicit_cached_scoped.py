@@ -18,6 +18,8 @@ from moss_sliders.scoped import open_training,open_inference,save_prepared_cache
 from moss_sliders.scoped import api,cache,policy
 from moss_sliders.scoped.util import equal
 
+pytestmark = pytest.mark.hndl_archive
+
 def component_factory(request):
     assert request['operation']in('fresh','resume','inference')and request['particle_bank']is None
     with torch.random.fork_rng(devices=[]):

@@ -1,11 +1,15 @@
 import json
 from hashlib import sha256
+from importlib.metadata import version
 from pathlib import Path
 
 import pytest
 import torch
 from safetensors import safe_open
 from safetensors.torch import load_file, save_file
+
+if version("particle-sliders-core") == "0.15.1":
+    pytest.skip("requires the current paired core runtime", allow_module_level=True)
 
 from moss_sliders.artifacts import load_slider, save_slider
 from moss_sliders.execution import build_training, validate_training

@@ -42,8 +42,11 @@ def test_installed_base_cli_help_never_imports_gradio(tmp_path):
     code = r'''
 import importlib.abc
 from importlib.metadata import distribution
+import json
 from pathlib import Path
 import sys
+from urllib.parse import urlparse
+from urllib.request import url2pathname
 class NoUI(importlib.abc.MetaPathFinder):
     def find_spec(self, fullname, path=None, target=None):
         if fullname == 'gradio' or fullname.startswith('gradio.'):
@@ -52,7 +55,14 @@ sys.meta_path.insert(0, NoUI())
 dist = distribution('moss-image-sliders')
 entry = next(ep for ep in dist.entry_points if ep.name == 'moss-sliders')
 main = entry.load()
-assert 'site-packages' in Path(sys.modules['moss_sliders.cli'].__file__).parts
+origin = Path(sys.modules['moss_sliders.cli'].__file__)
+direct = json.loads(dist.read_text('direct_url.json') or '{}')
+if direct.get('dir_info', {}).get('editable'):
+    # An editable install must resolve to the checkout it recorded, never a stray copy.
+    root = Path(url2pathname(urlparse(direct['url']).path))
+    assert origin.resolve().is_relative_to((root / 'src' / 'moss_sliders').resolve())
+else:
+    assert 'site-packages' in origin.parts
 sys.argv = ['moss-sliders', '--help']
 try:
     main()

@@ -10,6 +10,8 @@ from moss_sliders import gan
 from moss_sliders.smoke import tiny_model
 from moss_sliders.vendor.pipeline_moss_image import MOSSImagePipeline, MOSSImageScheduler
 
+pytestmark = pytest.mark.hndl_archive
+
 
 @pytest.fixture(autouse=True)
 def isolated_cpu_rng_and_forbidden_global_cuda_seed(monkeypatch):
