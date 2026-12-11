@@ -23,3 +23,26 @@ jobs:
       python: ${{ matrix.python }}
       editable: ${{ matrix.editable }}
       system-packages: ${{ matrix.system-packages }}
+
+  archived-hndl:
+    runs-on: ubuntu-latest
+    env:
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install the archived HNDL cohort
+        run: |
+          python -m pip install hatchling==1.28.0 pytest==9.2.0
+          python tools/build_hndl_profile.py --output "$RUNNER_TEMP/moss-hndl"
+          python -m pip install --require-hashes -r requirements-hndl-cpu.lock
+          python -m pip install "$RUNNER_TEMP"/moss-hndl/*.whl
+          python -m pip check
+          python -c 'from moss_sliders.native_hndl import verify_runtime; verify_runtime()'
+      - name: Test the archived HNDL profile
+        run: python -m pytest -q -ra -m hndl_archive

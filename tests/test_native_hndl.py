@@ -1,13 +1,11 @@
 """Actual installed HNDL graphs and native tiny MOSS; no mocks or weights."""
 from copy import deepcopy
-from importlib.metadata import version
 import json
 
 import pytest
 import torch
 
-pytestmark = pytest.mark.skipif(version("particle-sliders-core") != "0.15.1",
-                                reason="requires the separate HyperGAN/HNDL environment")
+pytestmark = pytest.mark.hndl_archive
 
 
 def make_fixture():

@@ -9,6 +9,8 @@ from moss_sliders.execution import build_training, validate_training
 from moss_sliders.gan import restore_checkpoint, save_checkpoint
 from moss_sliders.learning_rates import recipe_overrides
 
+pytestmark = pytest.mark.hndl_archive
+
 
 def config(**changes):
     return dict(neutral='neutral scene', positive='warm scene', negative='cool scene',

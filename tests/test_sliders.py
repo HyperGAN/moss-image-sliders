@@ -125,6 +125,7 @@ def test_partial_rollout_and_scheduler_reset():
     assert slider.scale == 0
 
 
+@pytest.mark.hndl_archive
 def test_real_tiny_architecture_end_to_end():
     receipt = run_smoke(4)
     assert receipt['checkpoint_roundtrip'] and receipt['frozen_base_unchanged']

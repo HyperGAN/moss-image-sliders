@@ -42,6 +42,7 @@ packages = ["src/moss_sliders"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = ["hndl_archive: requires the isolated HNDL profile on core 0.15.1 and ParticleGAN 0.11.0"]
 
 [tool.ruff]
 line-length = 100

@@ -10,6 +10,8 @@ import torch
 from moss_sliders.gan import restore_checkpoint, save_checkpoint
 from test_gan import equal, fixture
 
+pytestmark = pytest.mark.hndl_archive
+
 
 @pytest.fixture(autouse=True)
 def cpu():

@@ -131,6 +131,7 @@ def gan_artifact_fixture():
     return model, run
 
 
+@pytest.mark.hndl_archive
 def test_portable_gan_roundtrip_uses_actual_shared_signature_and_weights(tmp_path):
     model, run = gan_artifact_fixture()
     config = run.game.export_state_dict()["config"]
@@ -157,6 +158,7 @@ def test_portable_gan_roundtrip_uses_actual_shared_signature_and_weights(tmp_pat
 
 
 @pytest.mark.parametrize("failure", ["checksum", "objective", "dtype", "shape", "config"])
+@pytest.mark.hndl_archive
 def test_invalid_gan_artifacts_fail_before_attachment(tmp_path, failure):
     model, run = gan_artifact_fixture()
     folder = tmp_path / "gan"

@@ -114,6 +114,7 @@ def test_gradio_controls_build_offline():
     assert {'Concept strength', 'Seed', 'Width', 'Height', 'Sampling steps', 'CFG'} <= labels
 
 
+@pytest.mark.hndl_archive
 def test_bfloat16_base_with_float32_adapter_training():
     torch.set_num_threads(1)
     model = tiny_model().to(dtype=torch.bfloat16)

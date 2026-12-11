@@ -21,6 +21,9 @@ dependencies = [
 [project.scripts]
 moss-hndl = "moss_sliders.native_hndl:main"
 
+[project.entry-points."particle_sliders.training_profiles"]
+moss-cpu-fixture = "moss_sliders.execution:fixture_profile"
+
 [tool.hatch.metadata]
 allow-direct-references = true
 

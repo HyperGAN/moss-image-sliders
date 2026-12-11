@@ -108,6 +108,7 @@ def assert_valid_retry(export, folder):
     loaded.detach()
 
 
+@pytest.mark.hndl_archive
 def test_nan_provenance_fails_before_any_output_and_valid_retry_succeeds(tmp_path, gan_export):
     folder = tmp_path / "new-parent" / "adapter"
     with pytest.raises(ValueError, match="Out of range float values"):
@@ -117,6 +118,7 @@ def test_nan_provenance_fails_before_any_output_and_valid_retry_succeeds(tmp_pat
     assert not list(folder.parent.glob(".*.pending-*"))
 
 
+@pytest.mark.hndl_archive
 def test_staged_weight_write_failure_cleans_partial_files_and_allows_retry(
         tmp_path, gan_export, monkeypatch):
     folder = tmp_path / "adapter"
@@ -134,6 +136,7 @@ def test_staged_weight_write_failure_cleans_partial_files_and_allows_retry(
     assert_valid_retry(gan_export, folder)
 
 
+@pytest.mark.hndl_archive
 def test_manifest_publication_failure_rolls_back_only_reserved_output_and_allows_retry(
         tmp_path, gan_export, monkeypatch):
     folder = tmp_path / "adapter"
@@ -157,6 +160,7 @@ def test_manifest_publication_failure_rolls_back_only_reserved_output_and_allows
 
 
 @pytest.mark.parametrize("nonempty", [False, True])
+@pytest.mark.hndl_archive
 def test_existing_export_directory_is_never_clobbered(tmp_path, gan_export, nonempty):
     folder = tmp_path / "adapter"
     folder.mkdir()
@@ -169,6 +173,7 @@ def test_existing_export_directory_is_never_clobbered(tmp_path, gan_export, none
     assert list(tmp_path.iterdir()) == [folder]
 
 
+@pytest.mark.hndl_archive
 def test_export_destination_created_during_staging_is_preserved(tmp_path, gan_export, monkeypatch):
     folder = tmp_path / "adapter"
     native_save = artifacts.save_file

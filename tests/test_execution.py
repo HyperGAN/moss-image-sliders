@@ -29,6 +29,7 @@ def test_explicit_fixture_and_version_gates_precede_model_or_game_construction()
         validate_training(recipe, fixture=True)
 
 
+@pytest.mark.hndl_archive
 def test_installed_unified_profile_check_train_and_resume(tmp_path):
     from particle_sliders.execution.request import resolve_request
     from particle_sliders.execution.local import check_request, execute_resolved_request as execute

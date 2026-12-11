@@ -32,6 +32,7 @@ retrained by this package update. [Migration and exact limits](docs/pg095-curren
 Install from the product checkout in a new Python 3.11 or 3.12 environment. `python -m pip install .` resolves the product's pinned shared core and ParticleGAN release. Run `moss-sliders smoke --steps 2` for a tiny native CPU fit, exact FULL replay and signed RAW reload. A real fit uses CUDA and the pinned local MOSS checkpoint.
 
 The archived HNDL environment is specified in [profiles/hypergan-hndl](profiles/hypergan-hndl). Run `moss-hndl` there for the explicit native HNDL profile.
+CI runs the current runtime tests and the archived HNDL tests in separate environments. In the archived environment, run `python -m pytest -m hndl_archive` to test that profile.
 
 To install the optional local web UI, run `python -m pip install ".[ui]"`
 after installing the base runtime. Gradio 6.33 supports the Pillow 13 version in
