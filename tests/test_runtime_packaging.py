@@ -19,7 +19,7 @@ def test_ui_is_optional_and_runtime_lock_keeps_patched_numeric_cohort():
     assert 'gradio' not in base
     assert project['optional-dependencies']['ui'] == ['gradio==6.33.0']
     assert 'Pillow>=13.0.0' in project['dependencies']
-    assert any('0f72a7fdb1364dacead7807a03224cee807d760d' in value for value in project['dependencies'])
+    assert any('d19d573645001a4bdffebe933d79911319965d21' in value for value in project['dependencies'])
     text = (ROOT / 'requirements-runtime-cpu.lock').read_text()
     assert 'pillow==13.0.0' in text
     assert 'particlegan==0.17.0' in text

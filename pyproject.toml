@@ -15,7 +15,7 @@ dependencies = [
   "torch==2.13.0", "diffusers==0.38.0", "transformers==5.15.0",
   "accelerate==1.10.1", "safetensors==0.8.0", "Pillow>=13.0.0",
   "huggingface-hub==1.16.0", "particlegan==0.17.0",
-  "particle-sliders-core[serialization] @ git+https://github.com/HyperGAN/particle-sliders.git@0f72a7fdb1364dacead7807a03224cee807d760d#subdirectory=packages/particle-sliders-core",
+  "particle-sliders-core[serialization] @ git+https://github.com/HyperGAN/particle-sliders.git@d19d573645001a4bdffebe933d79911319965d21#subdirectory=packages/particle-sliders-core",
 ]
 
 [project.optional-dependencies]
