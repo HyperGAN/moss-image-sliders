@@ -34,7 +34,7 @@ def validate_training(value, *, fixture=False):
     if fixture and value.pop("dummy", None) is not True:
         raise ValueError("CPU fixture requires explicit dummy=true")
     if value.get("profile") in PAIRED_PROFILES or (
-            "profile" not in value and value.get("preset", "unified_v17") == "unified_v17"):
+            "profile" not in value and value.get("preset", "unified_v20") == "unified_v20"):
         from .paired_joint2 import PROFILE, module_for
         config = module_for(value.get("profile", PROFILE)).validate(value, fixture=fixture)
     else:
