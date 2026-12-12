@@ -12,7 +12,7 @@ license = "MIT"
 license-files = ["LICENSE", "NOTICE", "LICENSES/*.txt"]
 dependencies = [
   "torch==2.13.0", "diffusers==0.38.0", "transformers==5.15.0",
-  "accelerate==1.10.1", "safetensors==0.8.0", "Pillow>=13.0.0",
+  "accelerate==1.16.0", "filelock>=4.5.1,<5", "safetensors==0.8.0", "Pillow>=13.0.0",
   "hypergan @ git+https://github.com/HyperGAN/HyperGAN.git@5f368a3770cf5bdae0448995c9f76e29af8049f7",
   "huggingface-hub==1.16.0", "particlegan==0.11.0", "hndl==0.10.0",
   "particle-sliders-core[serialization] @ git+https://github.com/HyperGAN/particle-sliders.git@c13890f8e2a1ecf1dc8eb9f2a37f9187cb9fea78#subdirectory=packages/particle-sliders-core",
