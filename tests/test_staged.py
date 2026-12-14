@@ -6,7 +6,6 @@ import weakref
 import pytest
 import torch
 
-from moss_sliders import staged
 from moss_sliders.smoke import tiny_model
 
 
@@ -28,6 +27,8 @@ class Tokenizer:
 
 
 def test_staged_conditioning_separates_training_prompts_and_exact_previews(monkeypatch, tmp_path):
+    from moss_sliders import staged
+
     refs = []
 
     class Encoder(torch.nn.Module):
@@ -67,6 +68,8 @@ def test_staged_conditioning_separates_training_prompts_and_exact_previews(monke
 
 
 def test_invalid_text_budget_fails_before_model_load(monkeypatch, tmp_path):
+    from moss_sliders import staged
+
     monkeypatch.setattr(staged.AutoTokenizer, "from_pretrained", lambda *a, **kw: Tokenizer())
     monkeypatch.setattr(staged.AutoModel, "from_pretrained", lambda *a, **kw: pytest.fail())
     with pytest.raises(ValueError, match="budget"):
@@ -74,5 +77,7 @@ def test_invalid_text_budget_fails_before_model_load(monkeypatch, tmp_path):
 
 
 def test_preview_needs_a_prepared_batch():
+    from moss_sliders import staged
+
     with pytest.raises(ValueError, match="open_batch"):
         staged.open_preview(object(), "not-used")

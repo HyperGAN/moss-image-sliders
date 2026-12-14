@@ -2,10 +2,12 @@ import hashlib
 from importlib.resources import files
 import json
 
-from moss_sliders import MODEL_REVISION, paired
+from moss_sliders import MODEL_REVISION
 
 
 def test_measured_staged_box_includes_saved_particle_replay():
+    from moss_sliders import paired
+
     catalog = json.loads(files("moss_sliders").joinpath("modal-boxes.json").read_text())
     assert catalog["schema"] == "particle-slider-modal-boxes-v1"
     model = "moss-image"
