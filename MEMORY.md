@@ -108,3 +108,20 @@ saving, model reload, all control renders, attached renders and decoding.
 CPU checkpoint staging and storage are separate. First-update timing starts
 at submission after staging. The [runner's paired plan](https://github.com/HyperGAN/particle-slider-runner/blob/develop/src/particle_slider_modal/paired_cost.py)
 checks the effective workload before returning the measured box.
+
+## Worker cost through saved slider replay
+
+The 14 December 2026 measurements use the actual app charge for the complete job.
+The fit and replay estimates use the recorded GPU, CPU and RAM cost per hour,
+multiplied by the interval in seconds and divided by 3,600. Both estimates
+are already included in the app charge.
+
+| Profile | GPU, host GiB | App setup + time to first update | Fit USD | Replay USD | App USD |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `moss-image` | A10, 6 | 74.543 s | 0.05118 | 0.02522 | 0.09591 |
+| `moss-image` | L4, 6 | 108.908 s | 0.05123 | 0.02116 | 0.09468 |
+
+Fit covers the recorded training loop and its internal setup.
+Replay includes matched controls and generation with the saved particle adapter.
+The startup column includes this app’s setup. Any separate weight preparation
+job has its own duration and cost.

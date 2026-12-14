@@ -71,7 +71,9 @@
         "date_utc": "2026-12-14",
         "app_setup_seconds": 3.937,
         "launcher_to_first_seconds": 108.908,
-        "worker_seconds": 404.59
+        "worker_seconds": 404.59,
+        "backprop_timer": "phase",
+        "worker_hour_usd": 0.8353
       }
     }
   }
