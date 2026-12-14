@@ -206,6 +206,14 @@ filelock==4.2.6 \
     #   diffusers
     #   huggingface-hub
     #   torch
+foldlitedb==0.6.0 \
+    --hash=sha256:153fbb7bb8a6642b06aacb7f359db922043f03ed231e11dad1a3795f719fbc95 \
+    --hash=sha256:342074548aae04c86759de55503321a9b3a4c0e65eda1e7f9190c6ba58dc238b \
+    --hash=sha256:39615aae10ca2c79c60c7e73bf0f81c1ce7833a3bed8a940878bac801ae77b7f \
+    --hash=sha256:4f7eed627003016490179a4697f56bec6b6e7c3a003334c81ec1bbe7fdac8d69 \
+    --hash=sha256:53d808b07cf78d6883c3fc81a5516fe0b2ef5310b3d38f3faf123c63aab3ca36 \
+    --hash=sha256:ed8f53d64e86afdc85f0743ddab45895a39eac6bcd8bbb1cb70b413f9269de1e
+    # via hypergan
 fsspec==2026.9.0 \
     --hash=sha256:0f08147951c8cb31d844c3547d631053b127863b60be04cf06e121333ee0e2fe \
     --hash=sha256:8dd6e646e99ea382bd85f97a45e6b526a442d79423a7dc673f1e2756d05fcb5f
@@ -508,6 +516,7 @@ numpy==2.5.4 \
     # via
     #   accelerate
     #   diffusers
+    #   hypergan
     #   particlegan
     #   transformers
 packaging==26.3 \
@@ -517,12 +526,12 @@ packaging==26.3 \
     #   accelerate
     #   huggingface-hub
     #   transformers
-particlegan==0.18.0 \
-    --hash=sha256:d21623703f073a47b16ba54a319d1029b0d2bf7a52635a4bb628e30424839955 \
-    --hash=sha256:78d6c4ae71745f9da769792e64e91bab45648ea361ac895608db2e5fe930d9b8
+particlegan==0.18.1 \
+    --hash=sha256:1a85043bb99c198ad811314b5e068907169e0779dbf233f33e094116a7831d63 \
+    --hash=sha256:6376c5f4698f4a7979edca83673beae8c64060eb024c1145489747b0e6128385
     # via
     #   moss-image-sliders (pyproject.toml)
-    #   particle-sliders-core
+    #   hypergan
 pillow==13.0.0 \
     --hash=sha256:02464da86f561f410e13b061ec37c3068a9cb557a095494157742d07b3c24a27 \
     --hash=sha256:04a63720f79e22fd54d897c233a68314c50ca0603360f54ce2bd5db8f0f43782 \
@@ -879,6 +888,7 @@ safetensors==0.8.0 \
     #   moss-image-sliders (pyproject.toml)
     #   accelerate
     #   diffusers
+    #   hypergan
     #   particle-slider-merging
     #   particle-sliders-core
     #   transformers
@@ -926,6 +936,7 @@ torch @ https://download-r2.pytorch.org/whl/cpu/torch-2.13.0%2Bcpu-cp312-cp312-m
     #   -r requirements-runtime-cpu.in
     #   moss-image-sliders (pyproject.toml)
     #   accelerate
+    #   hypergan
     #   particle-slider-merging
     #   particle-sliders-core
     #   particlegan
@@ -963,4 +974,5 @@ zipp==4.1.2 \
 
 # The following packages were excluded from the output:
 # particle-sliders-core
+# hypergan
 # particle-slider-merging

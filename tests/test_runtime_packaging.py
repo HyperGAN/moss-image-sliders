@@ -19,10 +19,12 @@ def test_ui_is_optional_and_runtime_lock_keeps_patched_numeric_cohort():
     assert 'gradio' not in base
     assert project['optional-dependencies']['ui'] == ['gradio==6.33.0']
     assert 'Pillow>=13.0.0' in project['dependencies']
-    assert any('9700a8efb031fb0f52380578ab9a4ec8e9c1393a' in value for value in project['dependencies'])
+    assert any('9e3a89867cf98109c0cc8e8ef7800449697bfdd9' in value for value in project['dependencies'])
     text = (ROOT / 'requirements-runtime-cpu.lock').read_text()
     assert 'pillow==13.0.0' in text
-    assert 'particlegan==0.18.0' in text
+    assert 'particlegan==0.18.1' in project['dependencies']
+    assert 'particlegan==0.18.1' in text
+    assert '--hash=sha256:6376c5f4698f4a7979edca83673beae8c64060eb024c1145489747b0e6128385' in text
     assert 'torch @ https://download-r2.pytorch.org/whl/cpu/torch-2.13.0%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl' in text
     assert '--index-url https://pypi.org/simple' in text
     assert '--extra-index-url' not in text
