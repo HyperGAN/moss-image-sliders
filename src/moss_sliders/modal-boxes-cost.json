@@ -2,6 +2,11 @@
   "schema": "particle-slider-modal-boxes-v1",
   "profiles": {
     "moss-image": {
+      "box": {
+        "gpu": "L4",
+        "cpu": 1,
+        "memory": 3072
+      },
       "workload": {
         "checkpoint_sha256": "23e0b39973638b621978cb7f4e9b140fc859e723af7416642405732233518309",
         "trainer": "moss-staged-pair",
@@ -27,53 +32,72 @@
           "token_budget": 256,
           "decoder": "fp32",
           "preencode": true
-        },
-        "runtime_sha256": "5f587a4c99633dd68ee3932f79b5fe0a33a5f4c76b99439e7e05cf1a49868de9"
-      },
-      "box": {
-        "gpu": "L4",
-        "cpu": 1,
-        "memory": 6144
+        }
       },
       "measurement": {
         "schema": "particle-slider-paired-measurement-v1",
-        "profile_sha256": "ef96710a55210f447e57ffe461f33539b8588bca27840db4ce9a069dd8fcae85",
-        "adapter_sha256": "e4c53cd302f24632784082b87bddf12e5ca1f3bccb7e0d43edaabd5488a3e47f",
-        "first_update_seconds": 104.971,
-        "app_usd": 0.09468159,
+        "profile_sha256": "b574a6f519a86fcd4e21f9b792748a9337c064d0de2679f235ef38ffc58266f4",
+        "adapter_sha256": "9183f9e9d551f855afa934df1badfa7ab69a14d152ff6727fb11c682125fc5b6",
+        "first_update_seconds": 250.3069,
+        "app_setup_seconds": 1.6832,
+        "launcher_to_first_seconds": 251.9901,
+        "worker_seconds": 413.1218,
+        "app_usd": 0.09376224,
+        "worker_hour_usd": 0.8113,
+        "backprop_seconds": 223.8168,
+        "backprop_timer": "phase",
+        "date_utc": "2026-12-14",
         "phases": {
           "setup": {
-            "seconds": 32.866,
-            "device_peak_mib": 16669,
-            "allocated_peak_mib": 9973,
-            "reserved_peak_mib": 16422
+            "seconds": 34.8577,
+            "device_peak_mib": 16668,
+            "reserved_peak_mib": 16422,
+            "allocated_peak_mib": 9971
           },
           "training": {
-            "seconds": 273.962,
-            "device_peak_mib": 16669,
-            "allocated_peak_mib": 16039,
-            "reserved_peak_mib": 16422
+            "seconds": 280.3101,
+            "device_peak_mib": 16668,
+            "reserved_peak_mib": 16422,
+            "allocated_peak_mib": 16039
           },
           "control": {
-            "seconds": 48.544,
-            "device_peak_mib": 16539,
-            "allocated_peak_mib": 10987,
-            "reserved_peak_mib": 16290
+            "seconds": 48.74,
+            "device_peak_mib": 16536,
+            "reserved_peak_mib": 16288,
+            "allocated_peak_mib": 10985
           },
           "attached": {
-            "seconds": 42.642,
-            "device_peak_mib": 16539,
-            "allocated_peak_mib": 16040,
-            "reserved_peak_mib": 16290
+            "seconds": 42.7616,
+            "device_peak_mib": 16536,
+            "reserved_peak_mib": 16288,
+            "allocated_peak_mib": 16039
           }
-        },
-        "backprop_seconds": 220.795,
-        "date_utc": "2026-12-14",
-        "app_setup_seconds": 3.937,
-        "launcher_to_first_seconds": 108.908,
-        "worker_seconds": 404.59,
-        "backprop_timer": "phase",
-        "worker_hour_usd": 0.8353
+        }
+      },
+      "evidence": {
+        "trial": "moss-l4-09",
+        "scope": "measured_workload",
+        "peak_basis": "sampled_device_mib",
+        "screen": "image_pass",
+        "changed": 3,
+        "pairs": 3,
+        "neutral_checks": 1,
+        "attached_samples": 3,
+        "positive": 3,
+        "mean_drop_pct": 13.91448,
+        "image_cosine": 0.994556,
+        "subject_on": 0.363729,
+        "subject_off": 0.365747,
+        "teacher_s": 56.4933,
+        "fit_phase_s": 223.8168,
+        "replay_s": 91.5016,
+        "active_s": 39.1215,
+        "worker_first_s": 106.5385,
+        "dispatch_s": 143.7683,
+        "backprop_worker_usd": 0.0504396,
+        "replay_worker_usd": 0.0206209,
+        "fit_replay_worker_usd": 0.0710605,
+        "receipt_sha256": "7eea1884258e259ecf5d4f5aa13d9ede2bf6e2d3af95f4e7261e60d22d2b477f"
       }
     }
   }
