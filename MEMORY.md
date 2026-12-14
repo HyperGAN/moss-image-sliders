@@ -80,6 +80,13 @@ host limit tested. An L4 with the same limits also completed the panel.
 | A10 | 71.4 s | 315 s | $0.09591 | 13.1% |
 | L4 | 105.0 s | 405 s | $0.09468 | 13.7% |
 
+The [L4 comparison](src/moss_sliders/modal-boxes-cost.json) used the earlier
+pilot worker with the same pre-encoding strategy, checkpoint, teaching
+phrases and held-out prompts. Its runtime digest identifies that worker.
+It cost about $0.0012 less and reached the first update 34 seconds later.
+The timings and charges come from one run per GPU. Queueing, caching and
+implementation differences can affect this small price gap.
+
 The A10 run measured 16,717 MiB peak device use during training and
 16,585 MiB during attached replay. This includes CUDA context and allocator
 reservations sampled on the device. The nominal host limit is a Modal setting.

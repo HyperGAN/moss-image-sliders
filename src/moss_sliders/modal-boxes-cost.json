@@ -1,0 +1,78 @@
+{
+  "schema": "particle-slider-modal-boxes-v1",
+  "profiles": {
+    "moss-image": {
+      "workload": {
+        "checkpoint_sha256": "23e0b39973638b621978cb7f4e9b140fc859e723af7416642405732233518309",
+        "trainer": "moss-staged-pair",
+        "size": 512,
+        "sampling_steps": 20,
+        "rollout_steps": 4,
+        "lr": 0.00075,
+        "model_revision": "fc5de0d56fc910cbca6f6625a70f5f582b26deb1",
+        "formulation": "anima-2b-v2",
+        "updates": 32,
+        "batch_size": 2,
+        "precision": "bf16",
+        "rank": 16,
+        "max_train_tokens": 30,
+        "sampling": {
+          "adapter": "particle",
+          "pairs": 3,
+          "strength": 3,
+          "max_prompt_tokens": 26,
+          "resolution": 512,
+          "cfg": 3,
+          "unloaded_controls": 1,
+          "token_budget": 256,
+          "decoder": "fp32",
+          "preencode": true
+        },
+        "runtime_sha256": "5f587a4c99633dd68ee3932f79b5fe0a33a5f4c76b99439e7e05cf1a49868de9"
+      },
+      "box": {
+        "gpu": "L4",
+        "cpu": 1,
+        "memory": 6144
+      },
+      "measurement": {
+        "schema": "particle-slider-paired-measurement-v1",
+        "profile_sha256": "ef96710a55210f447e57ffe461f33539b8588bca27840db4ce9a069dd8fcae85",
+        "adapter_sha256": "e4c53cd302f24632784082b87bddf12e5ca1f3bccb7e0d43edaabd5488a3e47f",
+        "first_update_seconds": 104.971,
+        "app_usd": 0.09468159,
+        "phases": {
+          "setup": {
+            "seconds": 32.866,
+            "device_peak_mib": 16669,
+            "allocated_peak_mib": 9973,
+            "reserved_peak_mib": 16422
+          },
+          "training": {
+            "seconds": 273.962,
+            "device_peak_mib": 16669,
+            "allocated_peak_mib": 16039,
+            "reserved_peak_mib": 16422
+          },
+          "control": {
+            "seconds": 48.544,
+            "device_peak_mib": 16539,
+            "allocated_peak_mib": 10987,
+            "reserved_peak_mib": 16290
+          },
+          "attached": {
+            "seconds": 42.642,
+            "device_peak_mib": 16539,
+            "allocated_peak_mib": 16040,
+            "reserved_peak_mib": 16290
+          }
+        },
+        "backprop_seconds": 220.795,
+        "date_utc": "2026-12-14",
+        "app_setup_seconds": 3.937,
+        "launcher_to_first_seconds": 108.908,
+        "worker_seconds": 404.59
+      }
+    }
+  }
+}
