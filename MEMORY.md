@@ -68,3 +68,36 @@ This profile's text-state allowance is **53,477,376 bytes** (0.050 GiB): use_cac
 - Optimizer facts: the pinned ParticleGAN0.9.5 `recipes.py` (`bcap`/`bispf_optimized`, lines1435–1451), `optim/dualnorm.py` momentum/state branch, and `optim/direction_blend.py` FP64 normals. These are part of the dependency selected by the repository's existing core lock; their source facts are recorded in the combined calculation report.
 
 Documentation was calculated from source and published metadata on 2026-11-14. No model construction, import of Torch/Diffusers, forward pass, benchmark, sampling, training or new GPU work was performed.
+
+## Measured fit and preview on Modal, 14 December 2026
+
+For the [staged paired workload](src/moss_sliders/modal-boxes.json), use an
+**A10 with one physical CPU core and 6144 MiB host RAM**. This was the smallest
+host limit tested. An L4 with the same limits also completed the panel.
+
+| GPU | First completed update | Worker time | App cost | Mean desaturation |
+| --- | ---: | ---: | ---: | ---: |
+| A10 | 71.4 s | 315 s | $0.09591 | 13.1% |
+| L4 | 105.0 s | 405 s | $0.09468 | 13.7% |
+
+The A10 run measured 16,717 MiB peak device use during training and
+16,585 MiB during attached replay. This includes CUDA context and allocator
+reservations sampled on the device. The nominal host limit is a Modal setting.
+Memory-mapped files can increase observed process RSS above this figure.
+For hardware selection keep the tested 24 GB GPU class. The L4 trial used
+the same recipe in the original benchmark harness.
+
+Both runs used the Studio cycle28 formulation (`anima-2b-v2`), BF16, batch two,
+rank 16, four rollout steps, 32 updates and 512 × 512 images. Each saved RAW was
+reloaded for three new prompts with matched seeds at strengths zero and three,
+20 steps, CFG 3. An extra unloaded render matched the first zero-strength image.
+Mean CLIP ViT-B/32 similarity between paired images exceeded 0.99 on both GPUs.
+Color change is the relative drop in mean per-pixel RGB range. These short
+fits do not establish bounds for joint2, longer text, other sizes or the
+default full training horizon.
+
+The app charge includes prompt encoding, teacher work, backpropagation,
+saving, model reload, all control renders, attached renders and decoding.
+CPU checkpoint staging and storage are separate. First-update timing starts
+at submission after staging. The [runner's paired plan](https://github.com/HyperGAN/particle-slider-runner/blob/develop/src/particle_slider_modal/paired_cost.py)
+checks the effective workload before returning the measured box.

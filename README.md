@@ -271,3 +271,49 @@ Standalone inference, the local UI, and Studio sample saved adapters through
 `moss_sliders.sampling.render`. It preserves both classifier-free guidance
 prompts and signed slider strengths. Under CPU offload, it routes FLUX.2 VAE
 inputs to Accelerate's execution device.
+
+### Training and preview on a single 24 GB GPU
+
+For the [measured, bounded Modal profile](MEMORY.md#measured-fit-and-preview-on-modal-14-december-2026),
+stage the pinned checkpoint in the local Hub cache. Predeclare the preview
+prompts so the text encoder can leave memory before the transformer loads.
+Use the same token budget during sampling. Preview prompts remain separate
+from the neutral, positive and negative training contexts.
+
+```python
+from pathlib import Path
+from moss_sliders import paired, paired_raw
+from moss_sliders.inference import render
+from moss_sliders.staged import open_batch, open_preview
+
+cfg = paired.validate(dict(
+    neutral="A studio photograph of fruit",
+    positive="A monochrome photograph of fruit",
+    negative="A vivid color photograph of fruit",
+    steps=32, seed=107, resolution=512, rollout_steps=4,
+))
+prompts = ["a scarlet macaw on a branch", "a vintage yellow car", "a vase of blue flowers"]
+pipe, run = open_batch(cfg, prompts)
+adapter = Path("new-moss-raw")
+try:
+    for _ in range(cfg["steps"]):
+        run.step()
+    paired_raw.save_raw(run.slider, adapter, {"recipe": cfg}, run.game.completed_steps)
+finally:
+    run.slider.detach()
+    del run
+
+slider = open_preview(pipe, adapter)
+try:
+    for index, prompt in enumerate(prompts):
+        for scale in (0, 3):
+            image = render(pipe, slider, prompt, scale=scale, seed=8100 + index,
+                           width=512, height=512, steps=20, guidance=3,
+                           max_sequence_length=cfg["max_sequence_length"])
+            image.save(f"preview-{index}-{scale}.png")
+finally:
+    slider.detach()
+```
+
+Use a new adapter directory for each fit. The example uses shorter prompts
+than the benchmark. The memory table includes an extra unloaded control.
