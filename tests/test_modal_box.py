@@ -25,6 +25,10 @@ def test_measured_staged_box_includes_saved_particle_replay():
     data = json.dumps(dict(model=model, box=box, workload=work), sort_keys=True, separators=(",", ":"))
     assert hashlib.sha256(data.encode()).hexdigest() == measurement["profile_sha256"]
     assert measurement["app_usd"] > 0
+    assert measurement["backprop_timer"] == "phase"
+    assert measurement["worker_hour_usd"] == 1.0853
+    first = measurement["first_update_seconds"] + measurement["app_setup_seconds"]
+    assert abs(first - measurement["launcher_to_first_seconds"]) < .003
     assert set(measurement["phases"]) == {"setup", "training", "control", "attached"}
     assert all(row["seconds"] > 0 for row in measurement["phases"].values())
 
@@ -44,6 +48,10 @@ def test_cheaper_l4_run_preserves_its_own_worker_and_measured_charge():
     data = json.dumps(payload, sort_keys=True, separators=(",", ":"))
     assert hashlib.sha256(data.encode()).hexdigest() == measured["profile_sha256"]
     assert 0 < measured["app_usd"] < standard["measurement"]["app_usd"]
+    assert measured["backprop_timer"] == "phase"
+    assert measured["worker_hour_usd"] == .8353
+    first = measured["first_update_seconds"] + measured["app_setup_seconds"]
+    assert abs(first - measured["launcher_to_first_seconds"]) < .003
     assert measured["first_update_seconds"] > standard["measurement"]["first_update_seconds"]
     assert len(bytes.fromhex(measured["adapter_sha256"])) == 32
     assert set(measured["phases"]) == {"setup", "training", "control", "attached"}
