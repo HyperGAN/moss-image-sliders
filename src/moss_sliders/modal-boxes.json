@@ -1,0 +1,74 @@
+{
+  "schema": "particle-slider-modal-boxes-v1",
+  "profiles": {
+    "moss-image": {
+      "workload": {
+        "checkpoint_sha256": "23e0b39973638b621978cb7f4e9b140fc859e723af7416642405732233518309",
+        "trainer": "moss-staged-pair",
+        "size": 512,
+        "sampling_steps": 20,
+        "rollout_steps": 4,
+        "lr": 0.00075,
+        "model_revision": "fc5de0d56fc910cbca6f6625a70f5f582b26deb1",
+        "formulation": "anima-2b-v2",
+        "updates": 32,
+        "batch_size": 2,
+        "precision": "bf16",
+        "rank": 16,
+        "max_train_tokens": 30,
+        "sampling": {
+          "adapter": "particle",
+          "pairs": 3,
+          "strength": 3,
+          "max_prompt_tokens": 26,
+          "resolution": 512,
+          "cfg": 3,
+          "unloaded_controls": 1,
+          "token_budget": 256,
+          "decoder": "fp32",
+          "preencode": true
+        }
+      },
+      "box": {
+        "gpu": "A10",
+        "cpu": 1,
+        "memory": 6144
+      },
+      "measurement": {
+        "schema": "particle-slider-paired-measurement-v1",
+        "profile_sha256": "be541d9dee79c150da0541900239f75dfbf8417c494eadde671aee43d9f693c6",
+        "adapter_sha256": "a91ad0fd18b096c7e65c17a0ebd894f783be933cbad304a06b5abc760ffa0aae",
+        "first_update_seconds": 71.354,
+        "app_usd": 0.09590591,
+        "phases": {
+          "setup": {
+            "seconds": 20.194,
+            "device_peak_mib": 16717,
+            "allocated_peak_mib": 9971,
+            "reserved_peak_mib": 16422
+          },
+          "training": {
+            "seconds": 206.322,
+            "device_peak_mib": 16717,
+            "allocated_peak_mib": 16039,
+            "reserved_peak_mib": 16422
+          },
+          "control": {
+            "seconds": 44.116,
+            "device_peak_mib": 16585,
+            "allocated_peak_mib": 11033,
+            "reserved_peak_mib": 16288
+          },
+          "attached": {
+            "seconds": 39.536,
+            "device_peak_mib": 16585,
+            "allocated_peak_mib": 16039,
+            "reserved_peak_mib": 16288
+          }
+        },
+        "backprop_seconds": 169.77,
+        "date_utc": "2026-12-14"
+      }
+    }
+  }
+}
