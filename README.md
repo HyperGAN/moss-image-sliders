@@ -275,7 +275,8 @@ inputs to Accelerate's execution device.
 ### Training and preview on a single 24 GB GPU
 
 For the [measured, bounded Modal profile](MEMORY.md#measured-fit-and-preview-on-modal-14-december-2026),
-stage the pinned checkpoint in the local Hub cache. Predeclare the preview
+use one A10, one physical core and a 3 GiB host limit. Stage the pinned
+checkpoint in the local Hub cache. Predeclare the preview
 prompts so the text encoder can leave memory before the transformer loads.
 Use the same token budget during sampling. Preview prompts remain separate
 from the neutral, positive and negative training contexts.
