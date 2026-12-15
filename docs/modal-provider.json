@@ -1,0 +1,153 @@
+{
+  "schema": "sliders-provider-metrics-v1",
+  "provider": "modal",
+  "models": {
+    "moss-image": {
+      "repository": "HyperGAN/moss-image-sliders",
+      "hf_base_model": "OpenMOSS-Team/MOSS-Image-SFT",
+      "modality": "image",
+      "local_worker_only": false,
+      "status": "measured",
+      "reference": {
+        "trial": "moss-a10-06",
+        "date_utc": "2026-12-14",
+        "box": {
+          "gpu": "A10",
+          "cpu": 1,
+          "memory": 3072
+        },
+        "profile_sha256": "27f2cc414012bddc4199773fdff5822ea153e6a13f90aa109a73b98544fc5ba4",
+        "workload": {
+          "checkpoint_sha256": "23e0b39973638b621978cb7f4e9b140fc859e723af7416642405732233518309",
+          "trainer": "moss-staged-pair",
+          "size": 512,
+          "sampling_steps": 20,
+          "rollout_steps": 4,
+          "lr": 0.00075,
+          "model_revision": "fc5de0d56fc910cbca6f6625a70f5f582b26deb1",
+          "formulation": "anima-2b-v2",
+          "updates": 32,
+          "batch_size": 2,
+          "precision": "bf16",
+          "rank": 16,
+          "max_train_tokens": 30,
+          "sampling": {
+            "adapter": "particle",
+            "pairs": 3,
+            "strength": 3,
+            "max_prompt_tokens": 26,
+            "resolution": 512,
+            "cfg": 3,
+            "unloaded_controls": 1,
+            "token_budget": 256,
+            "decoder": "fp32",
+            "preencode": true
+          }
+        },
+        "workload_sha256": "8e139072ff6c54c94eb2a10c0c48668eca6bec136d32e8d099b357318bf07f96",
+        "telemetry": {
+          "receipt_sha256": "9512eb9488da80fed2f790ee5b592f157b2590d3d0b8ea3f751e03c4d2c0a2f6",
+          "adapter_sha256": "a193200fabcb3f1ecd06354f908162f2cbc943660832e006214b553d7a53e5b7",
+          "method": "phase_poll",
+          "gpu_name": "NVIDIA A10",
+          "vram_capacity_mib": 22609,
+          "vram_mib": {
+            "setup": 16480,
+            "teacher": 16422,
+            "backprop": 16718,
+            "training": 16718,
+            "export": 16718,
+            "reload": 16584,
+            "control": 16586,
+            "attached": 16586,
+            "sampling": 16586,
+            "replay": 16586,
+            "overall": 16718
+          },
+          "phase_seconds": {
+            "setup": 18.9072,
+            "teacher": 34.2026,
+            "fit": 173.0559,
+            "export": 0.7833,
+            "reload": 1.9878,
+            "control": 45.4961,
+            "attached": 37.7435
+          },
+          "cuda_reserved_mib": 16422,
+          "cuda_allocated_mib": 16039,
+          "process_rss_mib": 21016,
+          "cgroup_observed_mib": 20949,
+          "process_cpu_seconds": 299.32
+        },
+        "startup": {
+          "dispatch_seconds": 2.2757,
+          "worker_first_seconds": 65.5309,
+          "first_update_seconds": 67.8066,
+          "launcher_to_first_seconds": 70.9514,
+          "app_setup_seconds": 3.1448
+        },
+        "timing": {
+          "backprop_seconds": 173.0559,
+          "backprop_timer": "phase",
+          "replay_seconds": 85.2274,
+          "worker_seconds": 316.6325,
+          "wall_after_submit_seconds": 321.8928,
+          "launcher_to_finish_seconds": 325.0376
+        },
+        "cost": {
+          "app_usd": 0.09375505,
+          "app_resources_usd": {
+            "gpu": 0.08745013,
+            "ram": 0.00212,
+            "cpu": 0.00418492,
+            "egress": 0.0
+          },
+          "worker_hour_usd": 1.0613,
+          "worker_interval_estimate": {
+            "backprop_usd": 0.05101784,
+            "replay_usd": 0.02512551,
+            "combined_usd": 0.07614335
+          },
+          "replay_breakdown_estimate_usd": {
+            "reload": 0.00058601,
+            "control": 0.0134125,
+            "attached": 0.01112699
+          },
+          "positive_outcomes": 3,
+          "app_usd_per_positive": 0.03125168
+        },
+        "same_request": {
+          "completions": 2,
+          "passes": 2,
+          "first_min_seconds": 67.8066,
+          "first_max_seconds": 285.5167
+        },
+        "evidence": {
+          "trial": "moss-a10-06",
+          "scope": "measured_workload",
+          "peak_basis": "sampled_device_mib",
+          "screen": "image_pass",
+          "changed": 3,
+          "pairs": 3,
+          "neutral_checks": 1,
+          "attached_samples": 3,
+          "positive": 3,
+          "mean_drop_pct": 13.62576,
+          "image_cosine": 0.996679,
+          "subject_on": 0.36305,
+          "subject_off": 0.364502,
+          "teacher_s": 34.2026,
+          "fit_phase_s": 173.0559,
+          "replay_s": 85.2274,
+          "active_s": 37.7435,
+          "worker_first_s": 65.5309,
+          "dispatch_s": 2.2757,
+          "backprop_worker_usd": 0.05101784,
+          "replay_worker_usd": 0.02512551,
+          "fit_replay_worker_usd": 0.07614335,
+          "receipt_sha256": "9512eb9488da80fed2f790ee5b592f157b2590d3d0b8ea3f751e03c4d2c0a2f6"
+        }
+      }
+    }
+  }
+}

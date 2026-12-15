@@ -27,6 +27,8 @@ Model loading still requires CUDA and defaults to local cached weights. Old weig
 PG0.9.0/0.9.1 run records retain their original objective/version and are not
 retrained by this package update. [Migration and exact limits](docs/pg095-current.md).
 
+[Measured Sliders GPU jobs](MEMORY.md#measured-sliders-provider-jobs) · [Provider JSON](docs/modal-provider.json)
+
 ## Install the current runtime
 
 Install from the product checkout in a new Python 3.11 or 3.12 environment. `python -m pip install .` resolves the product's pinned shared core and ParticleGAN release. Run `moss-sliders smoke --steps 2` for a tiny native CPU fit, exact FULL replay and signed RAW reload. A real fit uses CUDA and the pinned local MOSS checkpoint.
