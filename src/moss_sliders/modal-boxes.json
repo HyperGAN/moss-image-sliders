@@ -2,6 +2,11 @@
   "schema": "particle-slider-modal-boxes-v1",
   "profiles": {
     "moss-image": {
+      "box": {
+        "gpu": "A10",
+        "cpu": 1,
+        "memory": 3072
+      },
       "workload": {
         "checkpoint_sha256": "23e0b39973638b621978cb7f4e9b140fc859e723af7416642405732233518309",
         "trainer": "moss-staged-pair",
@@ -29,49 +34,70 @@
           "preencode": true
         }
       },
-      "box": {
-        "gpu": "A10",
-        "cpu": 1,
-        "memory": 6144
-      },
       "measurement": {
         "schema": "particle-slider-paired-measurement-v1",
-        "profile_sha256": "be541d9dee79c150da0541900239f75dfbf8417c494eadde671aee43d9f693c6",
-        "adapter_sha256": "a91ad0fd18b096c7e65c17a0ebd894f783be933cbad304a06b5abc760ffa0aae",
-        "first_update_seconds": 71.354,
-        "app_usd": 0.09590591,
+        "profile_sha256": "27f2cc414012bddc4199773fdff5822ea153e6a13f90aa109a73b98544fc5ba4",
+        "adapter_sha256": "a193200fabcb3f1ecd06354f908162f2cbc943660832e006214b553d7a53e5b7",
+        "first_update_seconds": 67.8066,
+        "app_setup_seconds": 3.1448,
+        "launcher_to_first_seconds": 70.9514,
+        "worker_seconds": 316.6325,
+        "app_usd": 0.09375505,
+        "worker_hour_usd": 1.0613,
+        "backprop_seconds": 173.0559,
+        "backprop_timer": "phase",
+        "date_utc": "2026-12-14",
         "phases": {
           "setup": {
-            "seconds": 20.194,
-            "device_peak_mib": 16717,
-            "allocated_peak_mib": 9971,
-            "reserved_peak_mib": 16422
+            "seconds": 20.2786,
+            "device_peak_mib": 16718,
+            "reserved_peak_mib": 16422,
+            "allocated_peak_mib": 9971
           },
           "training": {
-            "seconds": 206.322,
-            "device_peak_mib": 16717,
-            "allocated_peak_mib": 16039,
-            "reserved_peak_mib": 16422
+            "seconds": 207.2585,
+            "device_peak_mib": 16718,
+            "reserved_peak_mib": 16422,
+            "allocated_peak_mib": 16039
           },
           "control": {
-            "seconds": 44.116,
-            "device_peak_mib": 16585,
-            "allocated_peak_mib": 11033,
-            "reserved_peak_mib": 16288
+            "seconds": 45.4961,
+            "device_peak_mib": 16586,
+            "reserved_peak_mib": 16288,
+            "allocated_peak_mib": 11033
           },
           "attached": {
-            "seconds": 39.536,
-            "device_peak_mib": 16585,
-            "allocated_peak_mib": 16039,
-            "reserved_peak_mib": 16288
+            "seconds": 39.7313,
+            "device_peak_mib": 16586,
+            "reserved_peak_mib": 16288,
+            "allocated_peak_mib": 16039
           }
-        },
-        "backprop_seconds": 169.77,
-        "date_utc": "2026-12-14",
-        "app_setup_seconds": 3.189,
-        "launcher_to_first_seconds": 74.543,
-        "backprop_timer": "phase",
-        "worker_hour_usd": 1.0853
+        }
+      },
+      "evidence": {
+        "trial": "moss-a10-06",
+        "scope": "measured_workload",
+        "peak_basis": "sampled_device_mib",
+        "screen": "image_pass",
+        "changed": 3,
+        "pairs": 3,
+        "neutral_checks": 1,
+        "attached_samples": 3,
+        "positive": 3,
+        "mean_drop_pct": 13.62576,
+        "image_cosine": 0.996679,
+        "subject_on": 0.36305,
+        "subject_off": 0.364502,
+        "teacher_s": 34.2026,
+        "fit_phase_s": 173.0559,
+        "replay_s": 85.2274,
+        "active_s": 37.7435,
+        "worker_first_s": 65.5309,
+        "dispatch_s": 2.2757,
+        "backprop_worker_usd": 0.05101784,
+        "replay_worker_usd": 0.02512551,
+        "fit_replay_worker_usd": 0.07614335,
+        "receipt_sha256": "9512eb9488da80fed2f790ee5b592f157b2590d3d0b8ea3f751e03c4d2c0a2f6"
       }
     }
   }

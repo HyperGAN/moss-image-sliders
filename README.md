@@ -27,6 +27,8 @@ Model loading still requires CUDA and defaults to local cached weights. Old weig
 PG0.9.0/0.9.1 run records retain their original objective/version and are not
 retrained by this package update. [Migration and exact limits](docs/pg095-current.md).
 
+[Measured Sliders GPU jobs](MEMORY.md#measured-sliders-provider-jobs) · [Provider JSON](docs/modal-provider.json)
+
 ## Install the current runtime
 
 Install from the product checkout in a new Python 3.11 or 3.12 environment. `python -m pip install .` resolves the product's pinned shared core and ParticleGAN release. Run `moss-sliders smoke --steps 2` for a tiny native CPU fit, exact FULL replay and signed RAW reload. A real fit uses CUDA and the pinned local MOSS checkpoint.
@@ -275,7 +277,8 @@ inputs to Accelerate's execution device.
 ### Training and preview on a single 24 GB GPU
 
 For the [measured, bounded Modal profile](MEMORY.md#measured-fit-and-preview-on-modal-14-december-2026),
-stage the pinned checkpoint in the local Hub cache. Predeclare the preview
+use one A10, one physical core and a 3 GiB host limit. Stage the pinned
+checkpoint in the local Hub cache. Predeclare the preview
 prompts so the text encoder can leave memory before the transformer loads.
 Use the same token budget during sampling. Preview prompts remain separate
 from the neutral, positive and negative training contexts.
