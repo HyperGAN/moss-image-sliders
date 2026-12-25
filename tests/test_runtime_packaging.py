@@ -17,7 +17,7 @@ def test_ui_is_optional_and_runtime_lock_keeps_patched_numeric_cohort():
     project = tomllib.loads((ROOT / 'pyproject.toml').read_text())['project']
     base = {Requirement(value).name.lower() for value in project['dependencies']}
     assert 'gradio' not in base
-    assert project['optional-dependencies']['ui'] == ['gradio==6.33.0']
+    assert project['optional-dependencies']['ui'] == ['gradio==6.34.0']
     assert 'Pillow>=13.0.0' in project['dependencies']
     assert any('9e3a89867cf98109c0cc8e8ef7800449697bfdd9' in value for value in project['dependencies'])
     text = (ROOT / 'requirements-runtime-cpu.lock').read_text()

@@ -37,7 +37,7 @@ The archived HNDL environment is specified in [profiles/hypergan-hndl](profiles/
 CI runs the current runtime tests and the archived HNDL tests in separate environments. In the archived environment, run `python -m pytest -m hndl_archive` to test that profile.
 
 To install the optional local web UI, run `python -m pip install ".[ui]"`
-after installing the base runtime. Gradio 6.33 supports the Pillow 13 version in
+after installing the base runtime. Gradio 6.34 supports the Pillow 13 version in
 the CPU lock.
 
 ## One training command
