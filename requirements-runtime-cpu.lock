@@ -535,9 +535,9 @@ packaging==26.4 \
     #   accelerate
     #   huggingface-hub
     #   transformers
-particlegan==0.18.1 \
-    --hash=sha256:1a85043bb99c198ad811314b5e068907169e0779dbf233f33e094116a7831d63 \
-    --hash=sha256:6376c5f4698f4a7979edca83673beae8c64060eb024c1145489747b0e6128385
+particlegan==0.20.0 \
+    --hash=sha256:c2e29cb04b49ab490e63295887d2a75a1d2890f36d6224fecb8c8bce8018d344 \
+    --hash=sha256:d1e4abb970282023ad94648f597e1b03179b07b06f8c5b987434201e865ea3aa
     # via
     #   moss-image-sliders (pyproject.toml)
     #   hypergan
