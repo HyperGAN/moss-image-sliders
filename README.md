@@ -2,6 +2,12 @@
 
 # MOSS-Image Sliders
 
+Fresh Joint2 fits use [Export V2](TRAINING.md) for delivery. They save the
+original FULL checkpoint first, then fit a correction using the training
+responses. The serving adapter keeps its native RAW format. Use this file
+and its receipt for new distillations. The memory estimates above exclude
+the new calibration step.
+
 Fresh `moss-sliders train` and `particle-slider train --profile moss` jobs use the `particle-joint2-r16-v1` profile, the current leaderboard winner, on the pinned MOSS-Image transformer. Every native attention Q/K/V/O projection has its own rank-16 down, router (width 16) and zero-initialized up (alpha 8). All branches share one width-384 mixing net and one 256×4 particle bank. The width-128 joint2 critic reads each [candidate, target, neutral] triplet at every native velocity position in one spectrally normalized encoder and scores `0.5 * (J(c, t, n) − J(t, c, n))`, mean-pooled, so the target itself scores exactly zero. Particle Sliders core 0.20.1 and ParticleGAN 0.20.1 own the unified_v22 updates with sigma 0.15, response scale 1 and RAW weights. Archived `anima-2b-v2` (cycle28) RAWs still load, and an explicit `"profile": "anima-2b-v2"` recipe still rebuilds the archived game. A FULL checkpoint records the sha256 of every source file that defines its bound classes, so an archived FULL resumes with the product revision that wrote it; RAW loading is unchanged. The cycle28 code in `moss_sliders/paired.py` is kept byte-identical; joint2 lives in `moss_sliders/paired_joint2.py`.
 
 A two-update fit on the pretrained MOSS transformer exercised all 168 denoising projections. Reloading the RAW reproduced the −1, 0 and +1 native velocity responses bit for bit. [Machine receipt and RAW digest](docs/paired-native-smoke.json); that run predates the joint2 port and used the cycle28 profile.
@@ -285,11 +291,11 @@ from the neutral, positive and negative training contexts.
 
 ```python
 from pathlib import Path
-from moss_sliders import paired, paired_raw
+from moss_sliders import paired_joint2, paired_raw
 from moss_sliders.inference import render
 from moss_sliders.staged import open_batch, open_preview
 
-cfg = paired.validate(dict(
+cfg = paired_joint2.validate(dict(
     neutral="A studio photograph of fruit",
     positive="A monochrome photograph of fruit",
     negative="A vivid color photograph of fruit",
@@ -297,16 +303,14 @@ cfg = paired.validate(dict(
 ))
 prompts = ["a scarlet macaw on a branch", "a vintage yellow car", "a vase of blue flowers"]
 pipe, run = open_batch(cfg, prompts)
-adapter = Path("new-moss-raw")
+output = Path("new-moss-fit")
 try:
-    for _ in range(cfg["steps"]):
-        run.step()
-    paired_raw.save_raw(run.slider, adapter, {"recipe": cfg}, run.game.completed_steps)
+    paired_raw.train_to_budget(run, output, cfg)
 finally:
     run.slider.detach()
     del run
 
-slider = open_preview(pipe, adapter)
+slider = open_preview(pipe, output / "adapter")
 try:
     for index, prompt in enumerate(prompts):
         for scale in (0, 3):
@@ -318,5 +322,21 @@ finally:
     slider.detach()
 ```
 
-Use a new adapter directory for each fit. The example uses shorter prompts
-than the benchmark. The memory table includes an extra unloaded control.
+Use a new output directory for each fit. The memory table predates Export V2.
+Its peak and timing measurements cover the earlier training and preview only.
+
+Fresh Joint2 CLI, worker and staged fits save the unmodified FULL checkpoint
+before Export V2 calibrates the output projections using only training responses.
+MOSS has a single prompt triplet. Both signs and all timesteps belong to one
+group, so the report has no grouped cross-validation or validation damping.
+The gate may leave the weights unchanged. The exported file still uses the
+native signed slider scale.
+
+Use `adapter/adapter.safetensors` for previews and as the parent for
+distillation. Keep its adjacent `.export-v2.json` receipt and `slider.json`.
+For a new standalone distillation, call
+`paired_raw.load_teacher(transformer, path, expected_sha256=parent_sha)`
+with the SHA-256 recorded for the delivered file, then detach the slider
+when capture finishes. Historical checkpoint resumes retain their original
+export behavior. The low-level `paired_raw.save_raw` function takes a snapshot
+without fitting a correction.
