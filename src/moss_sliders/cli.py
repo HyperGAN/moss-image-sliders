@@ -177,7 +177,8 @@ def main(argv=None, *, runtime_profile=None):
         if runtime_profile in PAIRED_PROFILES:
             from .paired_joint2 import module_for
             paired = module_for(config["profile"])
-            build_run, train_to_budget = paired.build_run, paired.train_to_budget
+            from .paired_raw import train_to_budget
+            build_run = paired.build_run
         else:
             from .gan import build_run, train_to_budget
     else:

@@ -17,11 +17,19 @@ native MOSS architecture; no model files are downloaded. It writes ordinary
 shared-game full checkpoints and portable adapter exports labelled dummy=true.
 The shared dispatcher owns process isolation and output/progress bookkeeping;
 the product owns native model construction, GAN artifacts and source admission.
-Native workers support periodic checkpoints and same-cohort resume. RAW adapter
-selection is product owned. Training, evaluation, export and inference use raw
-current weights without EMA state, checkpoint averaging or EMA comparisons.
-This recipe has no host EMA option; do not add an unsupported `ema_decay`
-field. EMA selection and export-format overrides are not advertised.
+Native workers support periodic checkpoints and same-cohort resume. Training
+uses the current weights without EMA. Fresh Joint2 workers and the CLI run
+`paired_raw.train_to_budget`. It saves unmodified FULL checkpoints, then
+applies Export V2 once to the serving adapter using the signed training
+responses. One prompt triplet supplies a single calibration group. Its
+report cannot estimate generalization to other prompts.
+
+Keep `adapter.safetensors`, `adapter.safetensors.export-v2.json` and
+`slider.json` together for verified reuse. The serving file remains a
+native RAW artifact even when its up projections changed. A completed resume
+reuses that file. Historical checkpoints lacking an export policy retain
+their original RAW behavior. The archived low-level training functions in
+`paired.py` and `paired_joint2.py` remain available for source-bound replay.
 `--stop-after` is a session-only API and is not advertised here.
 
 The old machine-local bridge on feat/unified-training-command-20261104 is a

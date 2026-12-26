@@ -105,7 +105,7 @@ def main(argv=None):
     if config.get("profile") in PAIRED_PROFILES:
         from .paired_joint2 import module_for
         paired = module_for(config["profile"])
-        train_to_budget = paired.train_to_budget
+        from .paired_raw import train_to_budget
         identity = paired.verify_runtime()
     else:
         from .gan import train_to_budget
