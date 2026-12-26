@@ -14,8 +14,8 @@ authors = [{name = "HyperGAN contributors"}]
 dependencies = [
   "torch==2.13.0", "diffusers==0.38.0", "transformers==5.15.0",
   "accelerate==1.16.0", "filelock>=4.5.1,<5", "safetensors==0.8.0", "Pillow>=13.0.0",
-  "huggingface-hub==1.16.0", "particlegan==0.20.0",
-  "particle-sliders-core[serialization] @ git+https://github.com/HyperGAN/particle-sliders.git@2ce2b835e326b48d1316dfcc4a9b628a7d84e82c#subdirectory=packages/particle-sliders-core",
+  "huggingface-hub==1.16.0", "particlegan==0.20.1",
+  "particle-sliders-core[serialization] @ git+https://github.com/HyperGAN/particle-sliders.git@34a7273c172cf4d6c3863c7e17137f876519c755#subdirectory=packages/particle-sliders-core",
 ]
 
 [project.optional-dependencies]
