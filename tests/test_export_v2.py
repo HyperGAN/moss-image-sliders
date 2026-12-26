@@ -2,6 +2,7 @@
 from hashlib import sha256
 from importlib.metadata import version
 import json
+from pathlib import Path
 
 import pytest
 import torch
@@ -20,6 +21,40 @@ from moss_sliders.smoke import tiny_model
 def recipe():
     return validate_training(dict(dummy=True, neutral="studio", positive="sun", negative="moon",
                                   resolution=32, rollout_steps=2, steps=1), fixture=True)
+
+
+def test_current_wheel_preserves_all_archived_hndl_sources():
+    from moss_sliders.scoped.baseline import ORIGINAL_SOURCES
+    from moss_sliders.scoped.util import source_record
+    root = Path(paired_raw.__file__).parent
+    for name, expected in ORIGINAL_SOURCES.items():
+        assert source_record(root / name) == expected, name
+
+
+def test_failed_checkpoint_policy_write_never_publishes_an_unmarked_full(tmp_path, monkeypatch):
+    run = build_training(recipe(), fixture=True)
+    try:
+        run.step()
+        write = Path.write_text
+
+        def interrupt(path, data, *args, **kwargs):
+            if path.name == "checkpoint.json" and "export_policy" in json.loads(data):
+                raise OSError("header failure")
+            return write(path, data, *args, **kwargs)
+
+        with monkeypatch.context() as patch:
+            patch.setattr(Path, "write_text", interrupt)
+            with pytest.raises(OSError, match="header failure"):
+                paired_raw._save_joint2_checkpoint(run, tmp_path, EXPORT_V2)
+        assert not list(tmp_path.iterdir())
+        saved = paired_raw._save_joint2_checkpoint(run, tmp_path, EXPORT_V2)
+        assert json.loads((saved / "checkpoint.json").read_text())["export_policy"] == EXPORT_V2
+        with pytest.raises(FileExistsError):
+            paired_raw._save_joint2_checkpoint(run, tmp_path, EXPORT_V2)
+        assert list(tmp_path.iterdir()) == [saved]
+        assert restore_checkpoint(run, saved) == 1
+    finally:
+        run.slider.detach()
 
 
 def test_intermediate_full_replays_the_same_training_and_export(tmp_path):

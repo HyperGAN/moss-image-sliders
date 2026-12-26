@@ -71,6 +71,22 @@ def _verify_delivery(weights, manifest):
     return proof
 
 
+def _save_joint2_checkpoint(run, root, policy):
+    """Publish the FULL and its delivery policy together, keeping the HNDL writer intact."""
+    from .gan import save_checkpoint
+    root.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=root, prefix=".pending-joint2-") as pending:
+        stage = save_checkpoint(run, pending)
+        header = stage / "checkpoint.json"
+        metadata = json.loads(header.read_text())
+        metadata["export_policy"] = policy
+        header.write_text(json.dumps(metadata, indent=2) + "\n")
+        destination = root / stage.name
+        if destination.exists():
+            raise FileExistsError(destination)
+        return stage.rename(destination)
+
+
 def train_to_budget(run, output, recipe, *, resume=None, checkpoint_every=32):
     """Run the native fit, checkpoint it exactly and export one serving adapter.
 
@@ -78,7 +94,7 @@ def train_to_budget(run, output, recipe, *, resume=None, checkpoint_every=32):
     Leave their legacy training entry points untouched for historical cohorts.
     """
     from . import paired_joint2
-    from .gan import restore_checkpoint, save_checkpoint
+    from .gan import restore_checkpoint
     module = _module(recipe["profile"])
     if module is not paired_joint2:
         return module.train_to_budget(run, output, recipe, resume=resume, checkpoint_every=checkpoint_every)
@@ -109,7 +125,7 @@ def train_to_budget(run, output, recipe, *, resume=None, checkpoint_every=32):
                       initial_completed_steps=start, export_policy=policy)
     (output / "run.json").write_text(json.dumps(provenance, indent=2) + "\n")
     if start == recipe["steps"] and resume is None:
-        checkpoint = save_checkpoint(run, output / "checkpoints", export_policy=policy)
+        checkpoint = _save_joint2_checkpoint(run, output / "checkpoints", policy)
     with (output / "metrics.jsonl").open("x") as metrics:
         while run.game.completed_steps < recipe["steps"]:
             line = json.dumps(run.step(), allow_nan=False)
@@ -117,7 +133,7 @@ def train_to_budget(run, output, recipe, *, resume=None, checkpoint_every=32):
             print(line, file=metrics, flush=True)
             step = run.game.completed_steps
             if step % checkpoint_every == 0 or step == recipe["steps"]:
-                checkpoint = save_checkpoint(run, output / "checkpoints", export_policy=policy)
+                checkpoint = _save_joint2_checkpoint(run, output / "checkpoints", policy)
     step = run.game.completed_steps
     digest = json.loads((checkpoint / "checkpoint.json").read_text())["sha256"]
     if start == step and resume is not None:

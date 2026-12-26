@@ -210,7 +210,7 @@ def _cpu(value):
     return value
 
 
-def save_checkpoint(run, root, *, export_policy=None):
+def save_checkpoint(run, root):
     """Immutable full shared-game packet, distinct from inference-only adapters."""
     root = Path(root)
     root.mkdir(parents=True, exist_ok=True)
@@ -230,9 +230,6 @@ def save_checkpoint(run, root, *, export_policy=None):
                         penalty_input_domain=config["penalty_input_domain"],
                         step=step, sha256=hashlib.sha256(
                             (pending / "training.pt").read_bytes()).hexdigest())
-        # Delivery policy travels with the checkpoint, outside the exact game packet.
-        if export_policy is not None:
-            metadata["export_policy"] = export_policy
         (pending / "checkpoint.json").write_text(json.dumps(metadata, indent=2) + "\n")
         pending.rename(target)
     finally:
