@@ -34,6 +34,7 @@ CYCLE28_PROFILE = cycle28.PROFILE
 
 
 @pytest.mark.parametrize("module, stamp", [(paired_joint2, PG_VERSION), (cycle28, PG_VERSION),
+                                           (paired_joint2, "0.17.0"), (cycle28, "0.17.0"),
                                            (cycle28, "0.16.2")])
 def test_paired_raw_loads_current_and_previous_release(tmp_path, module, stamp):
     model = tiny_model()
@@ -48,6 +49,7 @@ def test_paired_raw_loads_current_and_previous_release(tmp_path, module, stamp):
             metadata = archive.metadata()
         saved = json.loads(metadata["moss"])
         saved["pg_version"] = stamp
+        saved["geometry"]["preset"] = "unified_v17"
         metadata["moss"] = json.dumps(saved)
         save_file(load_file(weights), weights, metadata=metadata)
         saved["adapter_sha256"] = sha256(weights.read_bytes()).hexdigest()

@@ -61,7 +61,7 @@ def read_raw(path):
     if ((header.get("format"), manifest.get("format"), manifest.get("base_model"), manifest.get("revision"),
          manifest.get("response_layout")) != (RAW, RAW, MODEL_ID, MODEL_REVISION, "BCHW")
             or manifest.get("pg_version") not in recipe.PG_RAW_VERSIONS
-            or manifest.get("geometry") != recipe.geometry()):
+            or manifest.get("geometry") != recipe.geometry(pg_version=manifest["pg_version"])):
         raise ValueError("Unexpected MOSS paired RAW identity")
     if path.is_dir():
         sidecar = json.loads((path / "slider.json").read_text())

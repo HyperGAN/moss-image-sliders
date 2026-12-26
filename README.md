@@ -2,7 +2,7 @@
 
 # MOSS-Image Sliders
 
-Fresh `moss-sliders train` and `particle-slider train --profile moss` jobs use the `particle-joint2-r16-v1` profile, the current leaderboard winner, on the pinned MOSS-Image transformer. Every native attention Q/K/V/O projection has its own rank-16 down, router (width 16) and zero-initialized up (alpha 8). All branches share one width-384 mixing net and one 256×4 particle bank. The width-128 joint2 critic reads each [candidate, target, neutral] triplet at every native velocity position in one spectrally normalized encoder and scores `0.5 * (J(c, t, n) − J(t, c, n))`, mean-pooled, so the target itself scores exactly zero. Particle Sliders core 0.17.0 and ParticleGAN 0.17.0 own the unified_v17 updates with sigma 0.15, response scale 1 and RAW weights. Archived `anima-2b-v2` (cycle28) RAWs still load, and an explicit `"profile": "anima-2b-v2"` recipe still rebuilds the archived game. A FULL checkpoint records the sha256 of every source file that defines its bound classes, so an archived FULL resumes with the product revision that wrote it; RAW loading is unchanged. The cycle28 code in `moss_sliders/paired.py` is kept byte-identical; joint2 lives in `moss_sliders/paired_joint2.py`.
+Fresh `moss-sliders train` and `particle-slider train --profile moss` jobs use the `particle-joint2-r16-v1` profile, the current leaderboard winner, on the pinned MOSS-Image transformer. Every native attention Q/K/V/O projection has its own rank-16 down, router (width 16) and zero-initialized up (alpha 8). All branches share one width-384 mixing net and one 256×4 particle bank. The width-128 joint2 critic reads each [candidate, target, neutral] triplet at every native velocity position in one spectrally normalized encoder and scores `0.5 * (J(c, t, n) − J(t, c, n))`, mean-pooled, so the target itself scores exactly zero. Particle Sliders core 0.20.0 and ParticleGAN 0.20.0 own the unified_v22 updates with sigma 0.15, response scale 1 and RAW weights. Archived `anima-2b-v2` (cycle28) RAWs still load, and an explicit `"profile": "anima-2b-v2"` recipe still rebuilds the archived game. A FULL checkpoint records the sha256 of every source file that defines its bound classes, so an archived FULL resumes with the product revision that wrote it; RAW loading is unchanged. The cycle28 code in `moss_sliders/paired.py` is kept byte-identical; joint2 lives in `moss_sliders/paired_joint2.py`.
 
 A two-update fit on the pretrained MOSS transformer exercised all 168 denoising projections. Reloading the RAW reproduced the −1, 0 and +1 native velocity responses bit for bit. [Machine receipt and RAW digest](docs/paired-native-smoke.json); that run predates the joint2 port and used the cycle28 profile.
 
@@ -27,6 +27,8 @@ Model loading still requires CUDA and defaults to local cached weights. Old weig
 PG0.9.0/0.9.1 run records retain their original objective/version and are not
 retrained by this package update. [Migration and exact limits](docs/pg095-current.md).
 
+[Measured Sliders GPU jobs](MEMORY.md#measured-sliders-provider-jobs) · [Provider JSON](docs/modal-provider.json)
+
 ## Install the current runtime
 
 Install from the product checkout in a new Python 3.11 or 3.12 environment. `python -m pip install .` resolves the product's pinned shared core and ParticleGAN release. Run `moss-sliders smoke --steps 2` for a tiny native CPU fit, exact FULL replay and signed RAW reload. A real fit uses CUDA and the pinned local MOSS checkpoint.
@@ -35,7 +37,7 @@ The archived HNDL environment is specified in [profiles/hypergan-hndl](profiles/
 CI runs the current runtime tests and the archived HNDL tests in separate environments. In the archived environment, run `python -m pytest -m hndl_archive` to test that profile.
 
 To install the optional local web UI, run `python -m pip install ".[ui]"`
-after installing the base runtime. Gradio 6.33 supports the Pillow 13 version in
+after installing the base runtime. Gradio 6.34 supports the Pillow 13 version in
 the CPU lock.
 
 ## One training command
@@ -271,3 +273,50 @@ Standalone inference, the local UI, and Studio sample saved adapters through
 `moss_sliders.sampling.render`. It preserves both classifier-free guidance
 prompts and signed slider strengths. Under CPU offload, it routes FLUX.2 VAE
 inputs to Accelerate's execution device.
+
+### Training and preview on a single 24 GB GPU
+
+For the [measured, bounded Modal profile](MEMORY.md#measured-fit-and-preview-on-modal-14-december-2026),
+use one A10, one physical core and a 3 GiB host limit. Stage the pinned
+checkpoint in the local Hub cache. Predeclare the preview
+prompts so the text encoder can leave memory before the transformer loads.
+Use the same token budget during sampling. Preview prompts remain separate
+from the neutral, positive and negative training contexts.
+
+```python
+from pathlib import Path
+from moss_sliders import paired, paired_raw
+from moss_sliders.inference import render
+from moss_sliders.staged import open_batch, open_preview
+
+cfg = paired.validate(dict(
+    neutral="A studio photograph of fruit",
+    positive="A monochrome photograph of fruit",
+    negative="A vivid color photograph of fruit",
+    steps=32, seed=107, resolution=512, rollout_steps=4,
+))
+prompts = ["a scarlet macaw on a branch", "a vintage yellow car", "a vase of blue flowers"]
+pipe, run = open_batch(cfg, prompts)
+adapter = Path("new-moss-raw")
+try:
+    for _ in range(cfg["steps"]):
+        run.step()
+    paired_raw.save_raw(run.slider, adapter, {"recipe": cfg}, run.game.completed_steps)
+finally:
+    run.slider.detach()
+    del run
+
+slider = open_preview(pipe, adapter)
+try:
+    for index, prompt in enumerate(prompts):
+        for scale in (0, 3):
+            image = render(pipe, slider, prompt, scale=scale, seed=8100 + index,
+                           width=512, height=512, steps=20, guidance=3,
+                           max_sequence_length=cfg["max_sequence_length"])
+            image.save(f"preview-{index}-{scale}.png")
+finally:
+    slider.detach()
+```
+
+Use a new adapter directory for each fit. The example uses shorter prompts
+than the benchmark. The memory table includes an extra unloaded control.

@@ -68,3 +68,83 @@ This profile's text-state allowance is **53,477,376 bytes** (0.050 GiB): use_cac
 - Optimizer facts: the pinned ParticleGAN0.9.5 `recipes.py` (`bcap`/`bispf_optimized`, lines1435–1451), `optim/dualnorm.py` momentum/state branch, and `optim/direction_blend.py` FP64 normals. These are part of the dependency selected by the repository's existing core lock; their source facts are recorded in the combined calculation report.
 
 Documentation was calculated from source and published metadata on 2026-11-14. No model construction, import of Torch/Diffusers, forward pass, benchmark, sampling, training or new GPU work was performed.
+
+## Measured fit and preview on Modal, 14 December 2026
+
+For the [staged paired workload](src/moss_sliders/modal-boxes.json), use an
+**A10 with one physical CPU core and 3072 MiB host RAM**. Both A10 trials
+at those limits finished. A 2560 MiB attempt timed out. The smaller host
+request depends on staging the encoder and transformer separately.
+
+| GPU | Submission to first update | Worker time | App cost | Mean desaturation |
+| --- | ---: | ---: | ---: | ---: |
+| A10 | 67.81 s | 316.63 s | $0.093755 | 13.63% |
+| L4 | 250.31 s | 413.12 s | $0.093762 | 13.91% |
+
+The [L4 comparison](src/moss_sliders/modal-boxes-cost.json) used the same
+worker, checkpoint, teaching phrases and held-out prompts. At these limits
+the two charges were essentially equal. Dispatch took 143.77 seconds on L4
+and 2.28 seconds on A10. The second A10 trial spent 222.29 seconds waiting,
+reached the first update after 285.52 seconds and cost $0.09243. Queue
+length can dominate launch latency.
+
+The first A10 run measured 16,718 MiB peak device use during training and
+16,586 MiB during attached replay. This includes CUDA context and allocator
+reservations sampled on the device. The nominal host limit is a Modal setting.
+Memory-mapped files can increase observed process RSS above this figure.
+For hardware selection keep the tested 24 GB GPU class.
+
+Both runs used the Studio cycle28 formulation (`anima-2b-v2`), BF16, batch two,
+rank 16, four rollout steps, 32 updates and 512 × 512 images. Each saved RAW was
+reloaded for three new prompts with matched seeds at strengths zero and three,
+20 steps, CFG 3. An extra unloaded render matched the first zero-strength image.
+Mean CLIP ViT-B/32 similarity between paired images exceeded 0.99 on both GPUs.
+Color change is the relative drop in mean per-pixel RGB range. These short
+fits do not establish bounds for joint2, longer text, other sizes or the
+default full training horizon.
+
+The app charge includes prompt encoding, teacher work, backpropagation,
+saving, model reload, all control renders, attached renders and decoding.
+CPU checkpoint staging and storage are separate. First-update timing starts
+at submission after staging. The [runner's paired plan](https://github.com/HyperGAN/particle-slider-runner/blob/develop/src/particle_slider_modal/paired_cost.py)
+checks the effective workload before returning the measured box.
+
+## Worker cost through saved slider replay
+
+The 14 December 2026 measurements use the actual app charge for the complete job.
+The fit and replay estimates use the recorded GPU, CPU and RAM cost per hour,
+multiplied by the interval in seconds and divided by 3,600. Both estimates
+are already included in the app charge.
+
+| Profile | GPU, host GiB | App setup + time to first update | Fit USD | Replay USD | App USD |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `moss-image` | A10, 3 | 70.951 s | 0.05102 | 0.02513 | 0.09376 |
+| `moss-image` | L4, 3 | 251.990 s | 0.05044 | 0.02062 | 0.09376 |
+
+Fit covers the recorded training loop and its internal setup.
+Replay includes matched controls and generation with the saved particle adapter.
+The startup column includes this app’s setup. Any separate weight preparation
+job has its own duration and cost.
+
+## Measured Sliders provider jobs
+
+The [provider catalog](docs/modal-provider.json) covers the following fixed
+GPU jobs measured on December 14, 2026. Each job trained a particle, saved
+it, reloaded it and sampled against matched controls. Check the exact
+`workload` and checkpoint before using these observations for planning.
+Fresh training defaults can differ from the measured formulation.
+
+| App model | Trial | GPU / cores / host MiB | Train MiB | Sample MiB | Attached MiB | Job max MiB | First s | App USD | Screen |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| `moss-image` | `moss-a10-06` | A10 / 1 / 3072 | 16,718 | 16,586 | 16,586 | 16,718 | 67.81 | 0.09376 | `image_pass` |
+
+* `moss-image` used `anima-2b-v2`, `bf16`, 32 updates and 3 matched pairs.
+
+**Train** covers teacher preparation and fit. **Sample** covers both arms and
+**Attached** isolates active generation where available. The job maximum
+includes setup, export and reload. Readings can miss spikes. **First** runs
+from submission through update one. App USD includes training and all replay
+before credits. These observations leave general memory budgets unchanged.
+
+See the [field guide](https://github.com/HyperGAN/particle-slider-runner/blob/develop/docs/provider-metrics.md)
+for startup clocks, wall time, itemized charges, evidence and measurement limits.

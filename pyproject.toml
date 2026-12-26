@@ -1,5 +1,5 @@
 [build-system]
-requires = ["hatchling==1.28.0"]
+requires = ["hatchling==1.33.0"]
 build-backend = "hatchling.build"
 
 [project]
@@ -14,14 +14,14 @@ authors = [{name = "HyperGAN contributors"}]
 dependencies = [
   "torch==2.13.0", "diffusers==0.38.0", "transformers==5.15.0",
   "accelerate==1.16.0", "filelock>=4.5.1,<5", "safetensors==0.8.0", "Pillow>=13.0.0",
-  "huggingface-hub==1.16.0", "particlegan==0.17.0",
-  "particle-sliders-core[serialization] @ git+https://github.com/HyperGAN/particle-sliders.git@d19d573645001a4bdffebe933d79911319965d21#subdirectory=packages/particle-sliders-core",
+  "huggingface-hub==1.16.0", "particlegan==0.20.0",
+  "particle-sliders-core[serialization] @ git+https://github.com/HyperGAN/particle-sliders.git@2ce2b835e326b48d1316dfcc4a9b628a7d84e82c#subdirectory=packages/particle-sliders-core",
 ]
 
 [project.optional-dependencies]
-merge = ["particle-slider-merging @ git+https://github.com/HyperGAN/particle-sliders.git@70d98a31177c440e23497ae988e235cc502def20#subdirectory=packages/particle-slider-merging"]
-ui = ["gradio==6.33.0"]
-dev = ["pytest==9.2.0", "ruff==0.14.1"]
+merge = ["particle-slider-merging @ git+https://github.com/HyperGAN/particle-sliders.git@b870ea329fb1ad7a302c6420c2d3b8347adaf0a3#subdirectory=packages/particle-slider-merging"]
+ui = ["gradio==6.34.0"]
+dev = ["pytest==9.2.0", "ruff==0.17.8"]
 
 [project.scripts]
 moss-sliders = "moss_sliders.cli:main"
