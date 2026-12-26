@@ -35,15 +35,17 @@ def main():
     hndl = args.profile == 'hndl'
     output = ROOT / ('requirements-hndl-cpu.lock' if hndl else 'requirements-runtime-cpu.lock')
     project = 'profiles/hypergan-hndl/pyproject.toml' if hndl else 'pyproject.toml'
+    # The archived HNDL profile keeps its own Torch archive.
+    platform = 'requirements-hndl-cpu.in' if hndl else 'requirements-runtime-cpu.in'
     omitted = ['--no-emit-package', 'particle-sliders-core', '--no-emit-package', 'hypergan']
     if not hndl:
         omitted.extend(['--no-emit-package', 'particle-slider-merging'])
     command = 'python tools/lock_runtime_cpu.py' + (' --profile hndl' if hndl else '')
-    subprocess.run([args.uv, 'pip', 'compile', project, 'requirements-runtime-cpu.in',
+    subprocess.run([args.uv, 'pip', 'compile', project, platform,
         '--python-version', '3.12', '--python-platform', 'x86_64-unknown-linux-gnu',
         '--generate-hashes', *omitted, '--emit-index-url', '--default-index', 'https://pypi.org/simple',
         '--custom-compile-command', command, '--output-file', output.name], cwd=ROOT, check=True)
-    requirement = next(line for line in (ROOT / 'requirements-runtime-cpu.in').read_text().splitlines()
+    requirement = next(line for line in (ROOT / platform).read_text().splitlines()
                        if line.startswith('torch @ '))
     output.write_text(bind_torch_archive(output.read_text(), requirement.removeprefix('torch @ ')))
 
